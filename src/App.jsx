@@ -1,0 +1,111 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Volume2, VolumeX } from 'lucide-react'
+import Home from './components/Home'
+import GameMenu from './components/GameMenu'
+import GameShell from './components/GameShell'
+import Mascot from './components/Mascot'
+import FxLayer from './components/FxLayer'
+import { BUILTIN_PHOTOS } from './lib/art'
+import { addPhoto, clearPhotos, deletePhoto, listPhotos } from './lib/db'
+import { fileToSquareBlob, loadImage, toCanvas } from './lib/image'
+import { muteStore, setMuted, sfx } from './lib/audio'
+import { useStore } from './lib/store'
+import { mascot } from './lib/fx'
+
+function usePhotos() {
+  const [user, setUser] = useState([])
+  const urls = useRef(new Map())
+  const urlFor = (id, blob) => {
+    if (!urls.current.has(id)) urls.current.set(id, URL.createObjectURL(blob))
+    return urls.current.get(id)
+  }
+  useEffect(() => {
+    listPhotos()
+      .then((list) => setUser(list.map((r) => ({ id: r.id, url: urlFor(r.id, r.blob), builtin: false }))))
+      .catch(() => {})
+  }, [])
+  const add = useCallback(async (file) => {
+    const blob = await fileToSquareBlob(file)
+    let id
+    try { id = (await addPhoto(blob)).id } catch { id = 'tmp' + Date.now() }
+    const p = { id, url: urlFor(id, blob), builtin: false }
+    setUser((u) => [p, ...u].slice(0, 40))
+    return p
+  }, [])
+  const remove = useCallback(async (id) => {
+    await deletePhoto(id).catch(() => {})
+    setUser((u) => u.filter((p) => p.id !== id))
+  }, [])
+  const clear = useCallback(async () => {
+    await clearPhotos().catch(() => {})
+    setUser([])
+  }, [])
+  return { photos: [...user, ...BUILTIN_PHOTOS], userPhotos: user, add, remove, clear }
+}
+
+export default function App() {
+  const gallery = usePhotos()
+  const [screen, setScreen] = useState('home')
+  const [photo, setPhoto] = useState(null)
+  const [game, setGame] = useState(null)
+  const muted = useStore(muteStore)
+
+  const choosePhoto = useCallback(async (p) => {
+    const img = await loadImage(p.url)
+    let src = img
+    try { src = toCanvas(img) } catch { /* usa la imagen tal cual */ }
+    setPhoto({ ...p, img: src })
+    setScreen('menu')
+    mascot('happy')
+  }, [])
+
+  return (
+    <div className="app-bg relative h-full w-full overflow-hidden">
+      <div className="dots-bg absolute inset-0 pointer-events-none" />
+      <AnimatePresence mode="wait">
+        {screen === 'home' && (
+          <Page key="home">
+            <Home gallery={gallery} onPick={choosePhoto} />
+          </Page>
+        )}
+        {screen === 'menu' && photo && (
+          <Page key="menu">
+            <GameMenu photo={photo} onBack={() => setScreen('home')} onPlay={(g) => { setGame(g); setScreen('game') }} />
+          </Page>
+        )}
+        {screen === 'game' && photo && game && (
+          <Page key={'game-' + game}>
+            <GameShell game={game} photo={photo} photos={gallery.photos} onExit={() => setScreen('menu')} onHome={() => setScreen('home')} onSave={gallery.add} />
+          </Page>
+        )}
+      </AnimatePresence>
+
+      <motion.button
+        aria-label={muted ? 'Activar sonido' : 'Silenciar'}
+        whileTap={{ scale: 0.85 }}
+        onClick={() => { setMuted(!muted); if (muted) setTimeout(() => sfx.tap(), 30) }}
+        className="fixed top-2 right-2 z-[95] w-14 h-14 rounded-full flex items-center justify-center border-4 border-white toy-shadow-sm text-white"
+        style={{ background: muted ? '#94a3b8' : '#22c55e', marginTop: 'env(safe-area-inset-top)' }}
+      >
+        {muted ? <VolumeX size={28} strokeWidth={2.6} /> : <Volume2 size={28} strokeWidth={2.6} />}
+      </motion.button>
+      <Mascot />
+      <FxLayer />
+    </div>
+  )
+}
+
+function Page({ children }) {
+  return (
+    <motion.div
+      className="absolute inset-0"
+      initial={{ opacity: 0, scale: 0.96 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 1.03 }}
+      transition={{ duration: 0.25 }}
+    >
+      {children}
+    </motion.div>
+  )
+}
