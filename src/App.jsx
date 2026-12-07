@@ -27,6 +27,9 @@ const Learn = lazy(() => import('./apps/learn/Learn'))
 const ClockApp = lazy(() => import('./os/ClockApp'))
 const PaintApp = lazy(() => import('./os/PaintApp'))
 const MusicApp = lazy(() => import('./os/MusicApp'))
+const WriteApp = lazy(() => import('./os/WriteApp'))
+const StuffApp = lazy(() => import('./os/StuffApp'))
+const PathsApp = lazy(() => import('./os/PathsApp'))
 const CalcApp = lazy(() => import('./os/CalcApp'))
 const WallsApp = lazy(() => import('./os/WallsApp'))
 
@@ -138,6 +141,9 @@ function AppBody({ id, gallery, onClose }) {
     case 'clock': return <ClockApp />
     case 'paint': return <PaintApp onSave={gallery.add} />
     case 'music': return <MusicApp />
+    case 'write': return <WriteApp />
+    case 'stuff': return <StuffApp gallery={gallery} />
+    case 'paths': return <PathsApp />
     case 'calc': return <CalcApp />
     case 'walls': return <WallsApp />
     default: return null

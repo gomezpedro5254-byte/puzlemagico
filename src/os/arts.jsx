@@ -87,6 +87,41 @@ export function MusicTileArt() {
   )
 }
 
+export function WriteTileArt() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full">
+      <rect x="6" y="40" width="88" height="52" rx="10" fill="#fff" stroke="#92400e" strokeWidth="4" />
+      {[0, 1, 2, 3].map((c) => [0, 1].map((r) => <rect key={c + '' + r} x={14 + c * 19} y={48 + r * 19} width="15" height="15" rx="4" fill={['#ef4444', '#3b82f6', '#22c55e', '#facc15'][(c + r) % 4]} />))}
+      <text x="50" y="32" textAnchor="middle" fontSize="30" fontWeight="800" fill="#fff" stroke="#92400e" strokeWidth="1.5">ABC</text>
+    </svg>
+  )
+}
+
+export function StuffTileArt() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full">
+      <path d="M8 30 Q8 22 16 22 H40 L48 30 H84 Q92 30 92 38 V82 Q92 90 84 90 H16 Q8 90 8 82Z" fill="#fde68a" stroke="#a16207" strokeWidth="4" />
+      <rect x="22" y="14" width="30" height="36" rx="4" fill="#fff" stroke="#db2777" strokeWidth="3" transform="rotate(-10 37 32)" />
+      <circle cx="36" cy="30" r="6" fill="#f472b6" transform="rotate(-10 37 32)" />
+      <rect x="50" y="12" width="30" height="36" rx="4" fill="#fff" stroke="#0284c7" strokeWidth="3" transform="rotate(8 65 30)" />
+      <path d="M56 32 q8 -8 16 0 q-8 8 -16 0z" fill="#38bdf8" transform="rotate(8 65 30)" />
+      <path d="M8 46 H92 V82 Q92 90 84 90 H16 Q8 90 8 82Z" fill="#fbbf24" stroke="#a16207" strokeWidth="4" />
+      <path d="M40 66 L60 66" stroke="#a16207" strokeWidth="5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function PathsTileArt() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full">
+      <rect x="8" y="8" width="84" height="84" rx="12" fill="#fff" />
+      <path d="M8 36 H60 M36 64 H92 M36 36 V64 M64 64 V92" stroke="#7c3aed" strokeWidth="6" strokeLinecap="round" />
+      <path d="M22 22 H76 V50 H22 V78 H50" fill="none" stroke="#f9a8d4" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 10" />
+      <circle cx="22" cy="22" r="8" fill="#f472b6" /><circle cx="78" cy="80" r="8" fill="#facc15" />
+    </svg>
+  )
+}
+
 export function CalcTileArt() {
   return (
     <svg viewBox="0 0 100 100" className="w-full h-full">

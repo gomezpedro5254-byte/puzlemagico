@@ -16,7 +16,7 @@ Todo vive en una sola app, "Mundo Mágico", que es una **compu de juguete**: se 
 2. **Música** (HECHA: piano con animalitos y 6 instrumentos, grabadora, 4 canciones guiadas, batería con ritmo) — teclas con animalitos, grabar y escuchar su melodía, instrumentos locos, bailá y congelate.
 3. **Aprendo Jugando** (HECHA: trazar letras y números, contar, ¿con qué letra empieza?) — letras con cosas, contar y tocar, colores y formas, mezcla colores, qué come cada animal, mini programación, tienda de mentira, armar palabras.
 4. **Rincón de Calma** — respirar con el globo, ¿cómo me siento hoy?, arena mágica, lluvia de luces, el monstruo de las preocupaciones.
-5. **Clásicos Tranquilos** — laberintos de dedo, unir los puntos, cuentos con mis fotos.
+5. **Clásicos Tranquilos** — laberintos de dedo y unir los puntos (HECHOS en Caminitos), cuentos con mis fotos.
 
 ## Ideas nuevas para sumar
 - **Mascota virtual** (HECHA: Mi Mascota) — cuidar al gatito o al perrito (darle de comer, bañarlo, jugar, dormirlo), sin castigos: nunca se enferma ni se muere si no se juega.
@@ -27,3 +27,6 @@ Todo vive en una sola app, "Mundo Mágico", que es una **compu de juguete**: se 
 - **Pintar** (HECHO) — pincel, arcoíris, balde, calcomanías, goma, deshacer; lo guardado se usa en PuzleMágico.
 - **Calculadora** (HECHA) — sumas y restas con bolitas y voz.
 - **Fondos** (HECHO) — 5 fondos animados para el escritorio.
+- **Escribir** (HECHA) — teclado gigante en orden alfabético: copiar palabras con dibujito (y su nombre) o escribir libre; reconoce palabras y las lee.
+- **Mis cosas** (HECHA) — dibujos y fotos, peces y grabaciones de Música en un solo lugar; se ven en grande y se borran tocando dos veces.
+- **Caminitos** (HECHA) — laberintos que van creciendo (animalito → su comida) y unir los puntos que revelan un dibujo.

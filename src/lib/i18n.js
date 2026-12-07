@@ -54,6 +54,9 @@ const D = {
     i_piano: 'Piano', i_bells: 'Campanitas', i_trumpet: 'Trompeta', i_cat: 'Gatito', i_dog: 'Perrito', i_robot: 'Robot',
     song_twinkle: 'Estrellita', song_joy: 'Himno de la alegría', song_lamb: 'La ovejita', song_john: 'Martinillo',
     s_yourTurn: '¡Ahora vos! Tocá la tecla que brilla', s_songDone: '¡Bravo! ¡Tocaste {song}!',
+    write: 'Escribir', w_copy: 'Copiar', w_free: 'Libre', s_youWrote: '¡Muy bien! Escribiste {w}', s_yourName: '¡Escribiste tu nombre! {name}',
+    stuff: 'Mis cosas', st_photos: 'Dibujos y fotos', st_fish: 'Peces', st_songs: 'Canciones', st_empty: 'Todavía no hay nada acá. ¡A crear!',
+    paths: 'Caminitos', p_maze: 'Laberintos', p_dots: 'Unir puntos', s_mazeDone: '¡Llegaste!', s_dotsDone: '¡Es {w}!',
   },
   it: {
     world: 'Mondo Magico', puzzle: 'PuzzleMagico', pet: 'Il mio Cucciolo', learn: 'Imparo', pipes: 'Tubi', aquarium: 'Acquario',
@@ -81,6 +84,9 @@ const D = {
     i_piano: 'Piano', i_bells: 'Campanelli', i_trumpet: 'Tromba', i_cat: 'Gattino', i_dog: 'Cagnolino', i_robot: 'Robot',
     song_twinkle: 'Brilla brilla stellina', song_joy: 'Inno alla gioia', song_lamb: 'La pecorella', song_john: 'Fra Martino',
     s_yourTurn: 'Ora tocca a te! Premi il tasto che brilla', s_songDone: 'Bravissima! Hai suonato {song}!',
+    write: 'Scrivere', w_copy: 'Copia', w_free: 'Libero', s_youWrote: 'Bravissima! Hai scritto {w}', s_yourName: 'Hai scritto il tuo nome! {name}',
+    stuff: 'Le mie cose', st_photos: 'Disegni e foto', st_fish: 'Pesci', st_songs: 'Canzoni', st_empty: 'Qui non c’è ancora niente. Creiamo qualcosa!',
+    paths: 'Percorsi', p_maze: 'Labirinti', p_dots: 'Unisci i punti', s_mazeDone: 'Sei arrivata!', s_dotsDone: 'È {w}!',
   },
   en: {
     world: 'Magic World', puzzle: 'MagicPuzzle', pet: 'My Pet', learn: 'Learn', pipes: 'Pipes', aquarium: 'Aquarium',
@@ -108,6 +114,9 @@ const D = {
     i_piano: 'Piano', i_bells: 'Bells', i_trumpet: 'Trumpet', i_cat: 'Kitty', i_dog: 'Puppy', i_robot: 'Robot',
     song_twinkle: 'Twinkle Twinkle', song_joy: 'Ode to Joy', song_lamb: 'Mary Had a Little Lamb', song_john: 'Brother John',
     s_yourTurn: 'Your turn! Press the key that shines', s_songDone: 'Bravo! You played {song}!',
+    write: 'Write', w_copy: 'Copy', w_free: 'Free', s_youWrote: 'Great job! You wrote {w}', s_yourName: 'You wrote your name! {name}',
+    stuff: 'My stuff', st_photos: 'Drawings & photos', st_fish: 'Fish', st_songs: 'Songs', st_empty: 'Nothing here yet. Let’s make something!',
+    paths: 'Paths', p_maze: 'Mazes', p_dots: 'Dot to dot', s_mazeDone: 'You made it!', s_dotsDone: 'It’s {w}!',
   },
 }
 

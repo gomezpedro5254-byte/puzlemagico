@@ -5,6 +5,7 @@ import { drum, playNote, sfx } from '../lib/audio'
 import { burst, mascot } from '../lib/fx'
 import { say } from '../lib/speak'
 import { useT } from '../lib/i18n'
+import { saveTape } from './recordings'
 
 const EMO = { fontFamily: '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif' }
 const FREQS = [262, 294, 330, 349, 392, 440, 494, 523]
@@ -157,7 +158,14 @@ function FreePiano() {
     clearTimeout(recTimer.current)
     recTimer.current = setTimeout(stopRec, 40000)
   }
-  const stopRec = () => { clearTimeout(recTimer.current); setRec(false); setTape(buf.current.slice()); sfx.good() }
+  const stopRec = () => {
+    clearTimeout(recTimer.current)
+    setRec(false)
+    const notes = buf.current.slice()
+    setTape(notes)
+    if (notes.length >= 2) saveTape(notes) // queda guardada en "Mis cosas"
+    sfx.good()
+  }
   const stopPlay = () => { timers.current.forEach(clearTimeout); timers.current = []; setPlaying(false); setLit(new Set()) }
   const play = () => {
     if (!tape.length) return

@@ -6,7 +6,7 @@ import ParentGate from '../components/ParentGate'
 import ParentPanel from '../components/ParentPanel'
 import AnalogClock, { digital, timePhrase } from './Clock'
 import { Wallpaper } from './wallpapers'
-import { CalcTileArt, ClockTileArt, MusicTileArt, FishArt, LearnTileArt, PaintTileArt, PetTileArt, PipesTileArt, PuzzleArt, WallsTileArt } from './arts'
+import { CalcTileArt, ClockTileArt, MusicTileArt, PathsTileArt, StuffTileArt, WriteTileArt, FishArt, LearnTileArt, PaintTileArt, PetTileArt, PipesTileArt, PuzzleArt, WallsTileArt } from './arts'
 import { nameStore, wallStore } from './osStore'
 import { sfx } from '../lib/audio'
 import { burst, mascot } from '../lib/fx'
@@ -19,11 +19,14 @@ export const OS_APPS = [
   { id: 'pet', art: PetTileArt, color: 'linear-gradient(160deg,#fde68a,#f472b6)' },
   { id: 'music', art: MusicTileArt, color: 'linear-gradient(160deg,#fdba74,#db2777)' },
   { id: 'learn', art: LearnTileArt, color: 'linear-gradient(160deg,#f9a8d4,#a855f7)' },
+  { id: 'write', art: WriteTileArt, color: 'linear-gradient(160deg,#fde047,#f97316)' },
   { id: 'clock', art: ClockTileArt, color: 'linear-gradient(160deg,#c4b5fd,#6366f1)' },
   { id: 'paint', art: PaintTileArt, color: 'linear-gradient(160deg,#fdba74,#ef4444)' },
   { id: 'pipes', art: PipesTileArt, color: 'linear-gradient(160deg,#86efac,#0d9488)' },
+  { id: 'paths', art: PathsTileArt, color: 'linear-gradient(160deg,#f0abfc,#7c3aed)' },
   { id: 'aquarium', art: FishArt, color: 'linear-gradient(160deg,#38bdf8,#1d4ed8)' },
   { id: 'calc', art: CalcTileArt, color: 'linear-gradient(160deg,#93c5fd,#1e40af)' },
+  { id: 'stuff', art: StuffTileArt, color: 'linear-gradient(160deg,#fef08a,#f59e0b)' },
   { id: 'walls', art: WallsTileArt, color: 'linear-gradient(160deg,#a5f3fc,#0891b2)' },
 ]
 export const appById = (id) => OS_APPS.find((a) => a.id === id)
