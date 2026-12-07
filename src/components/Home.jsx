@@ -4,6 +4,7 @@ import { Camera, House, Images, Lock, Sparkles } from 'lucide-react'
 import { RoundBtn } from './ui'
 import { sfx } from '../lib/audio'
 import { mascot } from '../lib/fx'
+import { useT } from '../lib/i18n'
 
 const TITLE_COLORS = ['#ec4899', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#8b5cf6']
 
@@ -86,6 +87,7 @@ export function ParentLock({ onUnlock }) {
 }
 
 export default function Home({ gallery, onPick, onBack }) {
+  const t = useT()
   const [busy, setBusy] = useState(false)
 
   const handleFile = async (file) => {
@@ -106,7 +108,7 @@ export default function Home({ gallery, onPick, onBack }) {
   return (
     <div className="h-full w-full flex flex-col landscape:flex-row items-center gap-4 p-4 pt-16 landscape:pt-4 landscape:pl-6" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
       <div className="flex flex-col items-center gap-4 landscape:gap-6 landscape:w-[42%] landscape:justify-center landscape:h-full shrink-0">
-        <Title />
+        <Title text={t('puzzle')} />
         <div className="flex gap-4 sm:gap-6">
           <BigPick icon={Camera} color="linear-gradient(145deg,#fb7185,#ec4899)" capture onFile={handleFile} label="Sacar foto" />
           <BigPick icon={Images} color="linear-gradient(145deg,#60a5fa,#8b5cf6)" onFile={handleFile} label="Elegir foto" />

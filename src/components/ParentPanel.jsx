@@ -1,22 +1,81 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Clock, KeyRound, Trash2, X } from 'lucide-react'
+import { Clock, Globe, KeyRound, Mic, Trash2, Volume2, X } from 'lucide-react'
 import { addBonus, limitStore, pinStore, remaining, resetToday, setLimit, setPin, usageStore } from '../lib/playtime'
 import { useStore } from '../lib/store'
+import { LANGS, setLang, useT } from '../lib/i18n'
+import { getVoiceName, say, setVoiceName, voicesFor, voicesStore } from '../lib/speak'
 
 const LIMITS = [20, 30, 40, 60, 90, 0]
 
+function Flag({ l }) {
+  const [a, b, c] = l.flag
+  return (
+    <span className="inline-flex w-7 h-5 rounded overflow-hidden border border-slate-200" style={{ flexDirection: l.vertical ? 'row' : 'column' }}>
+      <span className="flex-1" style={{ background: a }} /><span className="flex-1" style={{ background: b }} /><span className="flex-1" style={{ background: c }} />
+    </span>
+  )
+}
+
+function LangSection() {
+  const t = useT()
+  return (
+    <section className="rounded-2xl bg-sky-50 p-4">
+      <h3 className="font-bold text-slate-800 flex items-center gap-2"><Globe size={18} /> {t('language')}</h3>
+      <div className="flex flex-wrap gap-2 mt-3">
+        {LANGS.map((l) => (
+          <button
+            key={l.id}
+            onClick={() => setLang(l.id)}
+            className={`px-4 py-2 rounded-full text-sm font-semibold border-2 flex items-center gap-2 ${t.lang === l.id ? 'bg-sky-500 border-sky-500 text-white' : 'bg-white border-sky-200 text-sky-700'}`}
+          >
+            <Flag l={l} /> {l.name}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function VoiceSection() {
+  const t = useT()
+  useStore(voicesStore)
+  const voices = voicesFor(t.lang)
+  const chosen = getVoiceName(t.lang)
+  const test = () => say(t('s_voiceTest'), { force: true })
+  return (
+    <section className="rounded-2xl bg-pink-50 p-4">
+      <h3 className="font-bold text-slate-800 flex items-center gap-2"><Mic size={18} /> {t('voice')}</h3>
+      <p className="text-sm text-slate-500 mt-1">{voices.length ? t('voiceHint') : t('noVoice')}</p>
+      {voices.length > 0 && (
+        <div className="flex flex-wrap gap-2 mt-3">
+          <button onClick={() => { setVoiceName(t.lang, ''); setTimeout(test, 50) }} className={`px-3 py-2 rounded-full text-sm font-semibold border-2 ${!chosen ? 'bg-pink-500 border-pink-500 text-white' : 'bg-white border-pink-200 text-pink-700'}`}>
+            {t('autoVoice')}
+          </button>
+          {voices.map((v) => (
+            <button key={v.name} onClick={() => { setVoiceName(t.lang, v.name); setTimeout(test, 50) }} className={`px-3 py-2 rounded-full text-sm font-semibold border-2 ${chosen === v.name ? 'bg-pink-500 border-pink-500 text-white' : 'bg-white border-pink-200 text-pink-700'}`}>
+              {v.name.replace(/^(Microsoft|Google)\s*/i, '').replace(/\s*[-–(].*$/, '')}
+            </button>
+          ))}
+          <button onClick={test} className="px-3 py-2 rounded-full text-sm font-semibold bg-white border-2 border-slate-200 flex items-center gap-1"><Volume2 size={16} /> {t('tryVoice')}</button>
+        </div>
+      )}
+    </section>
+  )
+}
+
 function TimeSection() {
+  const t = useT()
   const usage = useStore(usageStore)
   const limit = useStore(limitStore)
   const left = remaining(usage, limit)
   return (
     <section className="rounded-2xl bg-violet-50 p-4">
-      <h3 className="font-bold text-slate-800 flex items-center gap-2"><Clock size={18} /> Tiempo de juego por día</h3>
+      <h3 className="font-bold text-slate-800 flex items-center gap-2"><Clock size={18} /> {t('playTime')}</h3>
       <p className="text-sm text-slate-500 mt-1">
-        Hoy jugó {Math.floor(usage.used / 60)} min.{' '}
-        {limit ? (left > 0 ? `Le quedan ${Math.ceil(left / 60)} min.` : 'Ya se terminó el tiempo de hoy.') : 'Sin límite.'}
-        {' '}Cuando se termina, el gatito y el perrito se van a dormir.
+        {t('playedToday', { m: Math.floor(usage.used / 60) })}{' '}
+        {limit ? (left > 0 ? t('leftMin', { m: Math.ceil(left / 60) }) : t('timeOver')) : t('noLimitDot')}
+        {' '}{t('sleepNote')}
       </p>
       <div className="flex flex-wrap gap-2 mt-3">
         {LIMITS.map((m) => (
@@ -25,15 +84,15 @@ function TimeSection() {
             onClick={() => setLimit(m)}
             className={`px-3 py-2 rounded-full text-sm font-semibold border-2 ${limit === m ? 'bg-violet-500 border-violet-500 text-white' : 'bg-white border-violet-200 text-violet-700'}`}
           >
-            {m ? `${m} min` : 'Sin límite'}
+            {m ? `${m} min` : t('noLimit')}
           </button>
         ))}
       </div>
       {limit > 0 && (
         <div className="flex flex-wrap gap-2 mt-3">
-          <button onClick={() => addBonus(10)} className="px-3 py-2 rounded-full text-sm font-semibold bg-emerald-500 text-white">+10 min hoy</button>
-          <button onClick={() => addBonus(20)} className="px-3 py-2 rounded-full text-sm font-semibold bg-emerald-500 text-white">+20 min hoy</button>
-          <button onClick={resetToday} className="px-3 py-2 rounded-full text-sm font-semibold bg-white border-2 border-slate-200">Reiniciar el día</button>
+          <button onClick={() => addBonus(10)} className="px-3 py-2 rounded-full text-sm font-semibold bg-emerald-500 text-white">{t('plusToday', { m: 10 })}</button>
+          <button onClick={() => addBonus(20)} className="px-3 py-2 rounded-full text-sm font-semibold bg-emerald-500 text-white">{t('plusToday', { m: 20 })}</button>
+          <button onClick={resetToday} className="px-3 py-2 rounded-full text-sm font-semibold bg-white border-2 border-slate-200">{t('resetDay')}</button>
         </div>
       )}
     </section>
@@ -41,33 +100,32 @@ function TimeSection() {
 }
 
 function PinSection() {
+  const t = useT()
   const pin = useStore(pinStore)
   const [draft, setDraft] = useState('')
   const [msg, setMsg] = useState('')
   return (
     <section className="rounded-2xl bg-amber-50 p-4">
-      <h3 className="font-bold text-slate-800 flex items-center gap-2"><KeyRound size={18} /> PIN de padres</h3>
-      <p className="text-sm text-slate-500 mt-1">
-        {pin ? 'Hay un PIN configurado. Se pide para entrar acá y para dar más tiempo.' : 'Sin PIN, se pide resolver una multiplicación. Con un PIN de 4 números es más seguro.'}
-      </p>
+      <h3 className="font-bold text-slate-800 flex items-center gap-2"><KeyRound size={18} /> {t('parentPin')}</h3>
+      <p className="text-sm text-slate-500 mt-1">{pin ? t('pinOn') : t('pinOff')}</p>
       <div className="flex flex-wrap items-center gap-2 mt-3">
         <input
           value={draft}
           onChange={(e) => { setDraft(e.target.value.replace(/\D/g, '').slice(0, 4)); setMsg('') }}
           inputMode="numeric"
           type="password"
-          placeholder="4 números"
+          placeholder={t('pinDigits')}
           className="w-32 px-3 py-2 rounded-xl border-2 border-amber-200 text-lg tracking-widest select-text"
           style={{ userSelect: 'text' }}
         />
         <button
           disabled={draft.length !== 4}
-          onClick={() => { setPin(draft); setDraft(''); setMsg('PIN guardado.') }}
+          onClick={() => { setPin(draft); setDraft(''); setMsg(t('pinSaved')) }}
           className="px-4 py-2 rounded-full text-sm font-semibold bg-amber-500 text-white disabled:opacity-40"
         >
-          {pin ? 'Cambiar PIN' : 'Guardar PIN'}
+          {pin ? t('changePin') : t('savePin')}
         </button>
-        {pin && <button onClick={() => { setPin(''); setMsg('PIN quitado.') }} className="px-4 py-2 rounded-full text-sm font-semibold bg-white border-2 border-slate-200">Quitar PIN</button>}
+        {pin && <button onClick={() => { setPin(''); setMsg(t('pinRemoved')) }} className="px-4 py-2 rounded-full text-sm font-semibold bg-white border-2 border-slate-200">{t('removePin')}</button>}
         {msg && <span className="text-sm text-emerald-600 font-semibold">{msg}</span>}
       </div>
     </section>
@@ -75,6 +133,7 @@ function PinSection() {
 }
 
 export default function ParentPanel({ gallery, onClose }) {
+  const t = useT()
   const [confirmAll, setConfirmAll] = useState(false)
   const photos = gallery.userPhotos
   return (
@@ -86,17 +145,19 @@ export default function ParentPanel({ gallery, onClose }) {
         exit={{ scale: 0.9, y: 20 }}
       >
         <div className="flex items-center justify-between p-4 border-b border-slate-100">
-          <h2 className="text-xl font-bold text-slate-800">Ajustes para adultos</h2>
-          <button onClick={onClose} className="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center" aria-label="Cerrar"><X /></button>
+          <h2 className="text-xl font-bold text-slate-800">{t('adultSettings')}</h2>
+          <button onClick={onClose} className="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center" aria-label="X"><X /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4" style={{ touchAction: 'pan-y' }}>
+          <LangSection />
+          <VoiceSection />
           <TimeSection />
           <PinSection />
           <section>
-            <h3 className="font-bold text-slate-800">Fotos guardadas</h3>
-            <p className="text-sm text-slate-500 mb-3">{photos.length} en este dispositivo. Toca una para borrarla.</p>
+            <h3 className="font-bold text-slate-800">{t('savedPhotos')}</h3>
+            <p className="text-sm text-slate-500 mb-3">{t('photosCount', { n: photos.length })}</p>
             {photos.length === 0 ? (
-              <p className="text-center text-slate-400 py-6">No hay fotos guardadas. Las ilustraciones incluidas no se pueden borrar.</p>
+              <p className="text-center text-slate-400 py-6">{t('noPhotos')}</p>
             ) : (
               <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))' }}>
                 {photos.map((p) => (
@@ -116,7 +177,7 @@ export default function ParentPanel({ gallery, onClose }) {
               onClick={() => { if (confirmAll) { gallery.clear(); setConfirmAll(false) } else setConfirmAll(true) }}
               className={`px-5 py-3 rounded-full font-semibold text-white ${confirmAll ? 'bg-red-600' : 'bg-red-400'}`}
             >
-              {confirmAll ? '¿Seguro? Toca otra vez para borrar todas' : 'Borrar todas las fotos'}
+              {confirmAll ? t('sureDelete') : t('deleteAll')}
             </button>
           </div>
         )}

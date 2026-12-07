@@ -1,0 +1,97 @@
+import { createStore, useStore } from './store'
+
+// Idiomas: español, italiano e inglés. Lo cambia un adulto desde los ajustes.
+export const LANGS = [
+  { id: 'es', name: 'Español', flag: ['#74acdf', '#fff', '#74acdf'] },
+  { id: 'it', name: 'Italiano', flag: ['#009246', '#fff', '#ce2b37'], vertical: true },
+  { id: 'en', name: 'English', flag: ['#012169', '#fff', '#c8102e'] },
+]
+
+function detect() {
+  const saved = localStorage.getItem('pm.lang')
+  if (saved && LANGS.some((l) => l.id === saved)) return saved
+  const nav = (navigator.language || 'es').slice(0, 2).toLowerCase()
+  return LANGS.some((l) => l.id === nav) ? nav : 'es'
+}
+export const langStore = createStore(detect())
+export function setLang(l) {
+  langStore.set(l)
+  try { localStorage.setItem('pm.lang', l) } catch { /* */ }
+  document.documentElement.lang = l
+}
+document.documentElement.lang = langStore.get()
+
+const D = {
+  es: {
+    world: 'Mundo Mágico', puzzle: 'PuzleMágico', pet: 'Mi Mascota', learn: 'Aprendo', pipes: 'Tuberías', aquarium: 'Acuario',
+    // juegos de PuzleMágico
+    g_jigsaw: 'Puzle', g_cube: 'Cubo', g_strips: 'Rodillo', g_sliding: 'Deslizar', g_memory: 'Parejas', g_scratch: 'Pincel', g_paint: 'Pintar',
+    g_shadows: 'Sombras', g_bubbles: 'Burbujas', g_mirror: 'Espejo', g_stickers: 'Stickers', g_magic: 'Magia', g_detective: 'Lupa',
+    // mascota
+    whoCare: '¿A quién querés cuidar?', cat: 'Gatito', dog: 'Perrito',
+    // descanso
+    rest: '¡A descansar!', moreTime: 'Dar más tiempo', howMuch: '¿Cuánto tiempo más?', keepResting: 'Seguir descansando',
+    // control de adultos
+    adultsOnly: 'Solo para adultos', enterPin: 'Ingresá el PIN de padres.', howMuchIs: '¿Cuánto es {a} × {b}?',
+    adultSettings: 'Ajustes para adultos', language: 'Idioma', voice: 'Voz', voiceHint: 'Las voces son las que trae este dispositivo (no usan internet).', noVoice: 'Este dispositivo no tiene voces en este idioma. Se pueden instalar desde los ajustes del sistema (texto a voz).', tryVoice: 'Probar', autoVoice: 'Automática',
+    playTime: 'Tiempo de juego por día', playedToday: 'Hoy jugó {m} min.', leftMin: 'Le quedan {m} min.', timeOver: 'Ya se terminó el tiempo de hoy.', noLimit: 'Sin límite', noLimitDot: 'Sin límite.', sleepNote: 'Cuando se termina, el gatito y el perrito se van a dormir.',
+    plusToday: '+{m} min hoy', resetDay: 'Reiniciar el día',
+    parentPin: 'PIN de padres', pinOn: 'Hay un PIN configurado. Se pide para entrar acá y para dar más tiempo.', pinOff: 'Sin PIN, se pide resolver una multiplicación. Con un PIN de 4 números es más seguro.',
+    pinDigits: '4 números', pinSaved: 'PIN guardado.', pinRemoved: 'PIN quitado.', changePin: 'Cambiar PIN', savePin: 'Guardar PIN', removePin: 'Quitar PIN',
+    savedPhotos: 'Fotos guardadas', photosCount: '{n} en este dispositivo. Toca una para borrarla.', noPhotos: 'No hay fotos guardadas. Las ilustraciones incluidas no se pueden borrar.',
+    sureDelete: '¿Seguro? Toca otra vez para borrar todas', deleteAll: 'Borrar todas las fotos',
+    // aprendo
+    l_letters: 'Letras', l_numbers: 'Números', l_count: 'Contar', l_first: '¿Con qué empieza?',
+    s_letterWord: '{L}... de {w}', s_zero: 'cero. ¡No hay nada!', s_howMany: '¿Cuántos hay? ¡Tocalos para contar!', s_yesNum: '¡Sí! ¡{n}!', s_countAgain: 'Mmm, ¡contemos otra vez!',
+    s_whichLetter: '¿Con qué letra empieza {w}?', s_yesLetter: '¡Muy bien! {w} empieza con {L}', s_noLetter: '{L}... no. Escuchá: {w}', s_voiceTest: '¡Hola! ¡Vamos a jugar!',
+  },
+  it: {
+    world: 'Mondo Magico', puzzle: 'PuzzleMagico', pet: 'Il mio Cucciolo', learn: 'Imparo', pipes: 'Tubi', aquarium: 'Acquario',
+    g_jigsaw: 'Puzzle', g_cube: 'Cubo', g_strips: 'Rullo', g_sliding: 'Scorri', g_memory: 'Coppie', g_scratch: 'Pennello', g_paint: 'Colora',
+    g_shadows: 'Ombre', g_bubbles: 'Bolle', g_mirror: 'Specchio', g_stickers: 'Adesivi', g_magic: 'Magia', g_detective: 'Lente',
+    whoCare: 'Di chi vuoi prenderti cura?', cat: 'Gattino', dog: 'Cagnolino',
+    rest: 'Tutti a nanna!', moreTime: 'Dare più tempo', howMuch: 'Quanto tempo in più?', keepResting: 'Continua a riposare',
+    adultsOnly: 'Solo per adulti', enterPin: 'Inserisci il PIN dei genitori.', howMuchIs: 'Quanto fa {a} × {b}?',
+    adultSettings: 'Impostazioni per adulti', language: 'Lingua', voice: 'Voce', voiceHint: 'Le voci sono quelle di questo dispositivo (non usano internet).', noVoice: 'Questo dispositivo non ha voci in questa lingua. Si possono installare dalle impostazioni di sistema (sintesi vocale).', tryVoice: 'Prova', autoVoice: 'Automatica',
+    playTime: 'Tempo di gioco al giorno', playedToday: 'Oggi ha giocato {m} min.', leftMin: 'Restano {m} min.', timeOver: 'Il tempo di oggi è finito.', noLimit: 'Senza limite', noLimitDot: 'Senza limite.', sleepNote: 'Quando finisce, il gattino e il cagnolino vanno a dormire.',
+    plusToday: '+{m} min oggi', resetDay: 'Ricomincia la giornata',
+    parentPin: 'PIN dei genitori', pinOn: 'C’è un PIN. Serve per entrare qui e per dare più tempo.', pinOff: 'Senza PIN si chiede di risolvere una moltiplicazione. Con un PIN di 4 cifre è più sicuro.',
+    pinDigits: '4 cifre', pinSaved: 'PIN salvato.', pinRemoved: 'PIN tolto.', changePin: 'Cambia PIN', savePin: 'Salva PIN', removePin: 'Togli PIN',
+    savedPhotos: 'Foto salvate', photosCount: '{n} su questo dispositivo. Toccane una per cancellarla.', noPhotos: 'Nessuna foto salvata. I disegni inclusi non si possono cancellare.',
+    sureDelete: 'Sicuro? Tocca di nuovo per cancellarle tutte', deleteAll: 'Cancella tutte le foto',
+    l_letters: 'Lettere', l_numbers: 'Numeri', l_count: 'Contare', l_first: 'Con che lettera inizia?',
+    s_letterWord: '{L}... come {w}', s_zero: 'zero. Non c’è niente!', s_howMany: 'Quanti sono? Toccali per contare!', s_yesNum: 'Sì! {n}!', s_countAgain: 'Mmm, contiamo di nuovo!',
+    s_whichLetter: 'Con che lettera inizia {w}?', s_yesLetter: 'Bravissima! {w} inizia con la {L}', s_noLetter: '{L}... no. Ascolta: {w}', s_voiceTest: 'Ciao! Giochiamo insieme!',
+  },
+  en: {
+    world: 'Magic World', puzzle: 'MagicPuzzle', pet: 'My Pet', learn: 'Learn', pipes: 'Pipes', aquarium: 'Aquarium',
+    g_jigsaw: 'Puzzle', g_cube: 'Cube', g_strips: 'Roller', g_sliding: 'Slide', g_memory: 'Pairs', g_scratch: 'Brush', g_paint: 'Paint',
+    g_shadows: 'Shadows', g_bubbles: 'Bubbles', g_mirror: 'Mirror', g_stickers: 'Stickers', g_magic: 'Magic', g_detective: 'Magnifier',
+    whoCare: 'Who do you want to look after?', cat: 'Kitty', dog: 'Puppy',
+    rest: 'Time to rest!', moreTime: 'Give more time', howMuch: 'How much more time?', keepResting: 'Keep resting',
+    adultsOnly: 'Grown-ups only', enterPin: 'Enter the parent PIN.', howMuchIs: 'What is {a} × {b}?',
+    adultSettings: 'Grown-up settings', language: 'Language', voice: 'Voice', voiceHint: 'These are the voices on this device (no internet used).', noVoice: 'This device has no voices for this language. You can install one in the system settings (text-to-speech).', tryVoice: 'Try', autoVoice: 'Automatic',
+    playTime: 'Play time per day', playedToday: 'Played {m} min today.', leftMin: '{m} min left.', timeOver: 'Today’s time is over.', noLimit: 'No limit', noLimitDot: 'No limit.', sleepNote: 'When it’s over, the kitty and the puppy go to sleep.',
+    plusToday: '+{m} min today', resetDay: 'Reset the day',
+    parentPin: 'Parent PIN', pinOn: 'A PIN is set. It’s asked to come in here and to give more time.', pinOff: 'Without a PIN, a multiplication is asked. A 4-digit PIN is safer.',
+    pinDigits: '4 digits', pinSaved: 'PIN saved.', pinRemoved: 'PIN removed.', changePin: 'Change PIN', savePin: 'Save PIN', removePin: 'Remove PIN',
+    savedPhotos: 'Saved photos', photosCount: '{n} on this device. Tap one to delete it.', noPhotos: 'No saved photos. The included drawings can’t be deleted.',
+    sureDelete: 'Sure? Tap again to delete them all', deleteAll: 'Delete all photos',
+    l_letters: 'Letters', l_numbers: 'Numbers', l_count: 'Counting', l_first: 'Which letter?',
+    s_letterWord: '{L}... for {w}', s_zero: 'zero. There’s nothing!', s_howMany: 'How many are there? Tap them to count!', s_yesNum: 'Yes! {n}!', s_countAgain: 'Hmm, let’s count again!',
+    s_whichLetter: 'What letter does {w} start with?', s_yesLetter: 'Great job! {w} starts with {L}', s_noLetter: '{L}... no. Listen: {w}', s_voiceTest: 'Hi there! Let’s play!',
+  },
+}
+
+export function tr(lang, key, vars) {
+  let s = D[lang]?.[key] ?? D.es[key] ?? key
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.split('{' + k + '}').join(v)
+  return s
+}
+export const t = (key, vars) => tr(langStore.get(), key, vars)
+export function useT() {
+  const lang = useStore(langStore)
+  const f = (key, vars) => tr(lang, key, vars)
+  f.lang = lang
+  return f
+}

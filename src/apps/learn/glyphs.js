@@ -54,11 +54,24 @@ export const NUMBERS = {
   9: [S(arc(50, 32, 24, 22, 0, -360), [74, 32], [70, 90])],
 }
 
-const NAMES = { 0: 'cero', 1: 'uno', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 8: 'ocho', 9: 'nueve', 10: 'diez' }
-export const numName = (n) => NAMES[n]
+const NAMES = {
+  es: ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'],
+  it: ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci'],
+  en: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
+}
+export const numName = (n, lang = 'es') => NAMES[lang][n]
+
+/** Abecedario de cada idioma (el italiano usa 21 letras). */
+export const ALPHABET = {
+  es: 'A B C D E F G H I J K L M N Ñ O P Q R S T U V W X Y Z'.split(' '),
+  it: 'A B C D E F G H I L M N O P Q R S T U V Z'.split(' '),
+  en: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z'.split(' '),
+}
+/** Letras que no se usan en el juego "¿con qué empieza?" (difíciles o mudas). */
+export const QUIZ_SKIP = { es: 'ÑKWXYQH', it: 'HQ', en: 'XQK' }
 
 // Palabras con dibujito para cada letra (los dibujitos son los emojis del sistema: no usan internet).
-export const WORDS = {
+const WORDS_ES = {
   A: ['Abeja', '🐝'], B: ['Ballena', '🐋'], C: ['Casa', '🏠'], D: ['Dinosaurio', '🦕'], E: ['Elefante', '🐘'],
   F: ['Flor', '🌸'], G: ['Gato', '🐱'], H: ['Helado', '🍦'], I: ['Isla', '🏝️'], J: ['Jirafa', '🦒'],
   K: ['Koala', '🐨'], L: ['León', '🦁'], M: ['Mono', '🐵'], N: ['Nube', '☁️'], Ñ: ['Ñandú', '🐦'],
@@ -66,6 +79,20 @@ export const WORDS = {
   T: ['Tortuga', '🐢'], U: ['Uvas', '🍇'], V: ['Vaca', '🐮'], W: ['Wafle', '🧇'], X: ['Xilofón', '🎶'],
   Y: ['Yoyó', '🪀'], Z: ['Zorro', '🦊'],
 }
+const WORDS_IT = {
+  A: ['Ape', '🐝'], B: ['Balena', '🐋'], C: ['Casa', '🏠'], D: ['Delfino', '🐬'], E: ['Elefante', '🐘'],
+  F: ['Fiore', '🌸'], G: ['Gatto', '🐱'], H: ['Hamburger', '🍔'], I: ['Isola', '🏝️'], L: ['Leone', '🦁'],
+  M: ['Mela', '🍎'], N: ['Nuvola', '☁️'], O: ['Orso', '🐻'], P: ['Pesce', '🐟'], Q: ['Quadro', '🖼️'],
+  R: ['Rana', '🐸'], S: ['Sole', '☀️'], T: ['Tartaruga', '🐢'], U: ['Uva', '🍇'], V: ['Vulcano', '🌋'], Z: ['Zebra', '🦓'],
+}
+const WORDS_EN = {
+  A: ['Apple', '🍎'], B: ['Bee', '🐝'], C: ['Cat', '🐱'], D: ['Dog', '🐶'], E: ['Elephant', '🐘'],
+  F: ['Fish', '🐟'], G: ['Giraffe', '🦒'], H: ['House', '🏠'], I: ['Ice cream', '🍦'], J: ['Juice', '🧃'],
+  K: ['Kite', '🪁'], L: ['Lion', '🦁'], M: ['Monkey', '🐵'], N: ['Nose', '👃'], O: ['Octopus', '🐙'],
+  P: ['Pig', '🐷'], Q: ['Queen', '👑'], R: ['Rabbit', '🐰'], S: ['Sun', '☀️'], T: ['Turtle', '🐢'],
+  U: ['Umbrella', '☂️'], V: ['Violin', '🎻'], W: ['Whale', '🐋'], X: ['Xylophone', '🎶'], Y: ['Yo-yo', '🪀'], Z: ['Zebra', '🦓'],
+}
+export const WORDS = { es: WORDS_ES, it: WORDS_IT, en: WORDS_EN }
 
 /** Re-muestrea un trazo a puntos cada "step" unidades, para seguir el dedo. */
 export function resample(pts, step = 3.5) {

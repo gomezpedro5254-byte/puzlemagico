@@ -5,6 +5,7 @@ import ParentGate from './ParentGate'
 import ParentPanel from './ParentPanel'
 import { PetArt } from './Mascot'
 import { sfx } from '../lib/audio'
+import { useT } from '../lib/i18n'
 import { burst, mascot } from '../lib/fx'
 
 /** Dibujitos propios para cada app (más lindos que un ícono genérico). */
@@ -69,24 +70,25 @@ function LearnTileArt() {
 }
 
 export const APPS = [
-  { id: 'puzzle', label: 'PuzleMágico', art: PuzzleArt, color: 'linear-gradient(145deg,#f472b6,#8b5cf6)' },
-  { id: 'pet', label: 'Mi Mascota', art: PetTileArt, color: 'linear-gradient(160deg,#fde68a,#f472b6)' },
-  { id: 'learn', label: 'Aprendo', art: LearnTileArt, color: 'linear-gradient(160deg,#f9a8d4,#a855f7)' },
-  { id: 'pipes', label: 'Tuberías', art: PipesTileArt, color: 'linear-gradient(160deg,#86efac,#0d9488)' },
-  { id: 'aquarium', label: 'Acuario', art: FishArt, color: 'linear-gradient(160deg,#38bdf8,#1d4ed8)' },
+  { id: 'puzzle', label: 'puzzle', art: PuzzleArt, color: 'linear-gradient(145deg,#f472b6,#8b5cf6)' },
+  { id: 'pet', label: 'pet', art: PetTileArt, color: 'linear-gradient(160deg,#fde68a,#f472b6)' },
+  { id: 'learn', label: 'learn', art: LearnTileArt, color: 'linear-gradient(160deg,#f9a8d4,#a855f7)' },
+  { id: 'pipes', label: 'pipes', art: PipesTileArt, color: 'linear-gradient(160deg,#86efac,#0d9488)' },
+  { id: 'aquarium', label: 'aquarium', art: FishArt, color: 'linear-gradient(160deg,#38bdf8,#1d4ed8)' },
 ]
 
 export default function Hub({ gallery, onOpen }) {
+  const t = useT()
   const [gate, setGate] = useState(false)
   const [parent, setParent] = useState(false)
   return (
     <div className="h-full w-full flex flex-col items-center justify-center gap-[5vmin] p-4" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
-      <Title text={"Mundo Mágico"} />
+      <Title text={t('world')} />
       <div className="flex flex-wrap items-center justify-center" style={{ gap: 'clamp(16px,4vmin,40px)' }}>
         {APPS.map((a, i) => (
           <motion.button
             key={a.id}
-            aria-label={a.label}
+            aria-label={t(a.label)}
             initial={{ scale: 0, rotate: -12 }}
             animate={{ scale: 1, rotate: [-2, 2, -2] }}
             transition={{ scale: { type: 'spring', stiffness: 260, damping: 14, delay: i * 0.1 }, rotate: { duration: 4 + i, repeat: Infinity, ease: 'easeInOut' } }}
@@ -98,7 +100,7 @@ export default function Hub({ gallery, onOpen }) {
             <div className="rounded-[40px] border-[6px] border-white toy-shadow p-[8%]" style={{ background: a.color, width: 'clamp(110px,24vmin,220px)', height: 'clamp(110px,24vmin,220px)' }}>
               <a.art />
             </div>
-            <span className="font-bold text-violet-700" style={{ fontSize: 'clamp(16px,3vmin,26px)' }}>{a.label}</span>
+            <span className="font-bold text-violet-700" style={{ fontSize: 'clamp(16px,3vmin,26px)' }}>{t(a.label)}</span>
           </motion.button>
         ))}
       </div>

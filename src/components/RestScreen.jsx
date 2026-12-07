@@ -6,6 +6,7 @@ import ParentGate from './ParentGate'
 import { addBonus } from '../lib/playtime'
 import { sfx } from '../lib/audio'
 import { burst } from '../lib/fx'
+import { useT } from '../lib/i18n'
 
 const STARS = Array.from({ length: 40 }, () => ({ x: Math.random() * 100, y: Math.random() * 60, s: 2 + Math.random() * 4, d: 1.5 + Math.random() * 3 }))
 
@@ -34,6 +35,7 @@ function HoldLock({ onUnlock }) {
 
 /** Pantalla de "a descansar": el gatito y el perrito se duermen. Solo un adulto puede dar más tiempo. */
 export default function RestScreen() {
+  const t = useT()
   const [gate, setGate] = useState(false)
   const [menu, setMenu] = useState(false)
 
@@ -82,7 +84,7 @@ export default function RestScreen() {
       </div>
 
       <motion.p className="mt-10 font-bold text-white text-center" style={{ fontSize: 'clamp(26px,6vmin,48px)', textShadow: '0 4px 0 rgba(0,0,0,.25)' }} animate={{ opacity: [0.7, 1, 0.7] }} transition={{ duration: 3, repeat: Infinity }}>
-        ¡A descansar!
+        {t('rest')}
       </motion.p>
 
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
@@ -90,17 +92,17 @@ export default function RestScreen() {
       </div>
 
       <AnimatePresence>
-        {gate && <ParentGate key="g" title="Dar más tiempo" onPass={() => { setGate(false); setMenu(true) }} onCancel={() => setGate(false)} />}
+        {gate && <ParentGate key="g" title={t('moreTime')} onPass={() => { setGate(false); setMenu(true) }} onCancel={() => setGate(false)} />}
         {menu && (
           <motion.div key="m" className="fixed inset-0 z-[140] bg-slate-900/60 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="bg-white rounded-3xl p-5 w-full max-w-xs text-slate-700 shadow-2xl">
-              <h2 className="font-bold text-lg text-slate-800">¿Cuánto tiempo más?</h2>
+              <h2 className="font-bold text-lg text-slate-800">{t('howMuch')}</h2>
               <div className="grid grid-cols-3 gap-2 mt-4">
                 {[10, 20, 40].map((m) => (
                   <button key={m} onClick={() => { give(m); setMenu(false) }} className="py-3 rounded-xl bg-emerald-500 text-white font-bold">+{m} min</button>
                 ))}
               </div>
-              <button onClick={() => setMenu(false)} className="w-full mt-3 py-3 rounded-xl bg-slate-100 font-semibold">Seguir descansando</button>
+              <button onClick={() => setMenu(false)} className="w-full mt-3 py-3 rounded-xl bg-slate-100 font-semibold">{t('keepResting')}</button>
             </div>
           </motion.div>
         )}

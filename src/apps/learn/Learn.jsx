@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, House, Volume2 } from 'lucide-react'
 import { RoundBtn } from '../../components/ui'
-import { LETTERS, NUMBERS, WORDS, numName, resample, toPath } from './glyphs'
+import { ALPHABET, LETTERS, NUMBERS, QUIZ_SKIP, WORDS, numName, resample, toPath } from './glyphs'
+import { useT } from '../../lib/i18n'
 import { sfx } from '../../lib/audio'
 import { burst, mascot } from '../../lib/fx'
 import { say } from '../../lib/speak'
@@ -17,8 +18,11 @@ const COUNT_THINGS = ['🍎', '🐟', '⭐', '🐞', '🎈', '🍓', '🐥', '�
 
 // ======================= TRAZAR =======================
 function Trace({ set }) {
+  const t = useT()
+  const lang = t.lang
   const table = set === 'letters' ? LETTERS : NUMBERS
-  const keys = set === 'letters' ? Object.keys(LETTERS) : ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
+  const keys = set === 'letters' ? ALPHABET[lang] : ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
+  const W = WORDS[lang]
   const [done, setDone] = useState(loadDone)
   const [idx, setIdx] = useState(() => Math.max(0, keys.findIndex((k) => !loadDone()[set + k])))
   const key = keys[idx]
@@ -32,9 +36,9 @@ function Trace({ set }) {
 
   useEffect(() => {
     setSi(0); setProg(0); setFinished(false)
-    const t = setTimeout(() => say(set === 'letters' ? key : numName(+key)), 300)
+    const tm = setTimeout(() => say(set === 'letters' ? key : numName(+key, lang)), 300)
     stripRef.current?.children[idx]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
-    return () => clearTimeout(t)
+    return () => clearTimeout(tm)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
@@ -78,11 +82,11 @@ function Trace({ set }) {
     const r = svgRef.current.getBoundingClientRect()
     burst(r.left + r.width / 2, r.top + r.height / 2, { count: 24, spread: 180 })
     if (set === 'letters') {
-      const [w] = WORDS[key]
-      setTimeout(() => say(`${key}... de ${w}`), 500)
+      const [w] = W[key]
+      setTimeout(() => say(t('s_letterWord', { L: key, w })), 250)
     } else {
       const n = +key
-      setTimeout(() => say(n === 0 ? 'cero. ¡No hay nada!' : Array.from({ length: n }, (_, i) => numName(i + 1)).join(', ')), 500)
+      setTimeout(() => say(n === 0 ? t('s_zero') : Array.from({ length: n }, (_, i) => numName(i + 1, lang)).join(', ')), 250)
     }
   }
 
@@ -141,7 +145,7 @@ function Trace({ set }) {
             {finished && (
               <motion.button
                 key="prize"
-                onClick={() => (set === 'letters' ? say(`${key}... de ${WORDS[key][0]}`) : say(numName(+key)))}
+                onClick={() => (set === 'letters' ? say(t('s_letterWord', { L: key, w: W[key][0] })) : say(numName(+key, lang)))}
                 className="absolute -bottom-2 left-1/2 bg-white rounded-[28px] border-[5px] border-yellow-300 toy-shadow px-4 py-2 flex items-center gap-3"
                 style={{ x: '-50%' }}
                 initial={{ scale: 0, y: 40 }}
@@ -151,9 +155,9 @@ function Trace({ set }) {
               >
                 {set === 'letters' ? (
                   <>
-                    <span style={{ fontFamily: EMOJI_FONT, fontSize: 'clamp(36px,8vmin,64px)' }}>{WORDS[key][1]}</span>
+                    <span style={{ fontFamily: EMOJI_FONT, fontSize: 'clamp(36px,8vmin,64px)' }}>{W[key][1]}</span>
                     <span className="font-bold text-slate-700" style={{ fontSize: 'clamp(22px,5vmin,40px)' }}>
-                      <span className="text-pink-500">{WORDS[key][0][0]}</span>{WORDS[key][0].slice(1)}
+                      <span className="text-pink-500">{W[key][0][0]}</span>{W[key][0].slice(1)}
                     </span>
                   </>
                 ) : (
@@ -178,6 +182,7 @@ function Trace({ set }) {
 
 // ======================= CONTAR =======================
 function Count() {
+  const t = useT()
   const [level, setLevel] = useState(4)
   const [round, setRound] = useState(0)
   const data = useMemo(() => {
@@ -194,13 +199,13 @@ function Count() {
   const [wrong, setWrong] = useState([])
   const [ok, setOk] = useState(false)
 
-  useEffect(() => { setCounted([]); setWrong([]); setOk(false); const t = setTimeout(() => say('¿Cuántos hay? ¡Tocalos para contar!'), 400); return () => clearTimeout(t) }, [round])
+  useEffect(() => { setCounted([]); setWrong([]); setOk(false); const t = setTimeout(() => say(t('s_howMany')), 400); return () => clearTimeout(t) }, [round])
 
   const tapItem = (i, e) => {
     if (counted.includes(i)) return
     const c = counted.length + 1
     setCounted([...counted, i])
-    say(numName(c), { rate: 1 })
+    say(numName(c, t.lang), { rate: 1.1 })
     sfx.bubble(c * 2)
     burst(e.clientX, e.clientY, { count: 4, size: 14 })
   }
@@ -211,12 +216,12 @@ function Count() {
       sfx.win()
       mascot('happy', 2000)
       burst(e.clientX, e.clientY, { count: 20, spread: 140 })
-      say(`¡Sí! ¡${numName(o)}!`)
+      say(t('s_yesNum', { n: numName(o, t.lang) }))
       setTimeout(() => { setLevel((l) => Math.min(10, l + 1)); setRound((r) => r + 1) }, 2200)
     } else {
       setWrong([...wrong, o])
       sfx.boop()
-      say('Mmm, contemos otra vez')
+      say(t('s_countAgain'))
       setCounted([])
     }
   }
@@ -266,18 +271,20 @@ function Count() {
 }
 
 // ======================= ¿CON QUÉ LETRA EMPIEZA? =======================
-const QUIZ = Object.keys(WORDS).filter((k) => !'ÑKWXYQ'.includes(k))
 function FirstLetter() {
+  const t = useT()
   const [round, setRound] = useState(0)
   const data = useMemo(() => {
+    const QUIZ = Object.keys(WORDS[t.lang]).filter((k) => !QUIZ_SKIP[t.lang].includes(k))
     const L = QUIZ[Math.floor(Math.random() * QUIZ.length)]
     const opts = new Set([L])
     while (opts.size < 3) opts.add(QUIZ[Math.floor(Math.random() * QUIZ.length)])
-    return { L, word: WORDS[L][0], emoji: WORDS[L][1], opts: shuffle([...opts]) }
-  }, [round])
+    return { L, word: WORDS[t.lang][L][0], emoji: WORDS[t.lang][L][1], opts: shuffle([...opts]) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [round, t.lang])
   const [wrong, setWrong] = useState([])
   const [ok, setOk] = useState(false)
-  const ask = () => say(`¿Con qué letra empieza ${data.word}?`)
+  const ask = () => say(t('s_whichLetter', { w: data.word }))
   useEffect(() => { setWrong([]); setOk(false); const t = setTimeout(ask, 400); return () => clearTimeout(t) /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [round])
 
   const choose = (o, e) => {
@@ -285,11 +292,11 @@ function FirstLetter() {
     if (o === data.L) {
       setOk(true); sfx.win(); mascot('happy', 2000)
       burst(e.clientX, e.clientY, { count: 20, spread: 140 })
-      say(`¡Sí! ${data.word} empieza con ${data.L}`)
+      say(t('s_yesLetter', { w: data.word, L: data.L }))
       setTimeout(() => setRound((r) => r + 1), 2600)
     } else {
       setWrong([...wrong, o]); sfx.boop()
-      say(`${o}... no. Escuchá: ${data.word}`)
+      say(t('s_noLetter', { L: o, w: data.word }))
     }
   }
 
@@ -330,13 +337,14 @@ function FirstLetter() {
 
 // ======================= MENÚ =======================
 const ACTS = [
-  { id: 'letters', label: 'Letras', color: 'linear-gradient(145deg,#f472b6,#db2777)', art: <span className="font-bold text-white" style={{ fontSize: '4.2em' }}>A</span> },
-  { id: 'numbers', label: 'Números', color: 'linear-gradient(145deg,#60a5fa,#2563eb)', art: <span className="font-bold text-white" style={{ fontSize: '3.6em' }}>123</span> },
-  { id: 'count', label: 'Contar', color: 'linear-gradient(145deg,#4ade80,#16a34a)', art: <span style={{ fontFamily: EMOJI_FONT, fontSize: '2.6em', lineHeight: 1 }}>🍎🍎<br />🍎</span> },
-  { id: 'first', label: '¿Con qué empieza?', color: 'linear-gradient(145deg,#fbbf24,#ea580c)', art: <span style={{ fontSize: '2.6em' }}><span style={{ fontFamily: EMOJI_FONT }}>🐱</span><span className="font-bold text-white"> G</span></span> },
+  { id: 'letters', label: 'l_letters', color: 'linear-gradient(145deg,#f472b6,#db2777)', art: <span className="font-bold text-white" style={{ fontSize: '4.2em' }}>A</span> },
+  { id: 'numbers', label: 'l_numbers', color: 'linear-gradient(145deg,#60a5fa,#2563eb)', art: <span className="font-bold text-white" style={{ fontSize: '3.6em' }}>123</span> },
+  { id: 'count', label: 'l_count', color: 'linear-gradient(145deg,#4ade80,#16a34a)', art: <span style={{ fontFamily: EMOJI_FONT, fontSize: '2.6em', lineHeight: 1 }}>🍎🍎<br />🍎</span> },
+  { id: 'first', label: 'l_first', color: 'linear-gradient(145deg,#fbbf24,#ea580c)', art: <span style={{ fontSize: '2.6em' }}><span style={{ fontFamily: EMOJI_FONT }}>🐱</span><span className="font-bold text-white"> G</span></span> },
 ]
 
 export default function Learn({ onBack }) {
+  const t = useT()
   const [act, setAct] = useState(null)
   return (
     <div className="h-full w-full flex flex-col">
@@ -350,7 +358,7 @@ export default function Learn({ onBack }) {
             {ACTS.map((a, i) => (
               <motion.button
                 key={a.id}
-                aria-label={a.label}
+                aria-label={t(a.label)}
                 initial={{ scale: 0 }}
                 animate={{ scale: 1, rotate: [-2, 2, -2] }}
                 transition={{ scale: { type: 'spring', delay: i * 0.08 }, rotate: { duration: 3 + i * 0.5, repeat: Infinity } }}
@@ -359,13 +367,13 @@ export default function Learn({ onBack }) {
                 className="flex flex-col items-center gap-1"
               >
                 <div className="rounded-[34px] border-[6px] border-white toy-shadow flex items-center justify-center text-center" style={{ background: a.color, width: 'clamp(120px,26vmin,220px)', height: 'clamp(120px,26vmin,220px)', fontSize: 'clamp(14px,3vmin,24px)' }}>{a.art}</div>
-                <span className="font-bold text-violet-700" style={{ fontSize: 'clamp(16px,3vmin,24px)' }}>{a.label}</span>
+                <span className="font-bold text-violet-700" style={{ fontSize: 'clamp(16px,3vmin,24px)' }}>{t(a.label)}</span>
               </motion.button>
             ))}
           </div>
         )}
-        {act === 'letters' && <Trace key="l" set="letters" />}
-        {act === 'numbers' && <Trace key="n" set="numbers" />}
+        {act === 'letters' && <Trace key={'l' + t.lang} set="letters" />}
+        {act === 'numbers' && <Trace key={'n' + t.lang} set="numbers" />}
         {act === 'count' && <Count />}
         {act === 'first' && <FirstLetter />}
       </div>

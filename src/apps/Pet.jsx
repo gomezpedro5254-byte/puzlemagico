@@ -7,6 +7,7 @@ import { FOODS, WEAR, WEAR_BOX } from './petItems'
 import { sfx } from '../lib/audio'
 import { burst } from '../lib/fx'
 import { rand } from '../lib/store'
+import { useT } from '../lib/i18n'
 
 // Mascota virtual SANA: las ganas bajan despacito, pero nunca se enferma, no se pone triste ni se va.
 // Solo "pide" con una nubecita. No hay castigos ni avisos para volver.
@@ -74,14 +75,15 @@ function NeedBtn({ label, value, color, active, onClick, children }) {
 }
 
 function Choose({ onPick }) {
+  const t = useT()
   return (
     <div className="h-full w-full flex flex-col items-center justify-center gap-6 p-4">
-      <h2 className="font-bold text-violet-700 text-center" style={{ fontSize: 'clamp(24px,5vmin,44px)' }}>¿A quién querés cuidar?</h2>
+      <h2 className="font-bold text-violet-700 text-center" style={{ fontSize: 'clamp(24px,5vmin,44px)' }}>{t('whoCare')}</h2>
       <div className="flex gap-[6vmin]">
         {['cat', 'dog'].map((k, i) => (
           <motion.button
             key={k}
-            aria-label={k === 'cat' ? 'Gatito' : 'Perrito'}
+            aria-label={t(k)}
             initial={{ scale: 0 }}
             animate={{ scale: 1, y: [0, -10, 0] }}
             transition={{ scale: { type: 'spring', delay: i * 0.15 }, y: { duration: 1.4 + i * 0.3, repeat: Infinity } }}

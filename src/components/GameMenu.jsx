@@ -5,6 +5,7 @@ import { RoundBtn } from './ui'
 import { sfx } from '../lib/audio'
 import { useSize } from '../lib/store'
 import { mascot } from '../lib/fx'
+import { useT } from '../lib/i18n'
 
 const WIGGLES = [
   { rotate: [0, -10, 10, 0] },
@@ -17,6 +18,7 @@ const WIGGLES = [
 ]
 
 export default function GameMenu({ photo, onBack, onPlay }) {
+  const t = useT()
   const [gridRef, size] = useSize()
   const gap = 12
   let best = { c: 4, t: 0 }
@@ -50,7 +52,7 @@ export default function GameMenu({ photo, onBack, onPlay }) {
             return (
               <motion.button
                 key={g.id}
-                aria-label={g.label}
+                aria-label={t('g_' + g.id)}
                 initial={{ scale: 0, y: 30 }}
                 animate={{ scale: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 16, delay: i * 0.035 }}
@@ -63,7 +65,7 @@ export default function GameMenu({ photo, onBack, onPlay }) {
                 <motion.div className="w-[52%] h-[52%] flex items-center justify-center" animate={WIGGLES[i % WIGGLES.length]} transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 0.8 + (i % 3) * 0.4, ease: 'easeInOut' }}>
                   <Icon strokeWidth={2.4} className="w-full h-full drop-shadow" />
                 </motion.div>
-                <span className="font-bold leading-none mt-1" style={{ fontSize: Math.max(12, Math.min(22, tile * 0.14)), textShadow: '0 2px 0 rgba(0,0,0,.15)' }}>{g.label}</span>
+                <span className="font-bold leading-none mt-1" style={{ fontSize: Math.max(12, Math.min(22, tile * 0.14)), textShadow: '0 2px 0 rgba(0,0,0,.15)' }}>{t('g_' + g.id)}</span>
               </motion.button>
             )
           })}
