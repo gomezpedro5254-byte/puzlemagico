@@ -18,6 +18,8 @@ import { mascot } from './lib/fx'
 
 const Aquarium = lazy(() => import('./apps/Aquarium'))
 const Pet = lazy(() => import('./apps/Pet'))
+const Pipes = lazy(() => import('./apps/pipes/Pipes'))
+const Learn = lazy(() => import('./apps/learn/Learn'))
 
 /** Cuenta el tiempo de juego (solo con la app visible) y avisa cuando falta poco. */
 function usePlaytime() {
@@ -108,6 +110,20 @@ export default function App() {
           <Page key="pet">
             <Suspense fallback={null}>
               <Pet onBack={() => setScreen('hub')} />
+            </Suspense>
+          </Page>
+        )}
+        {screen === 'pipes' && (
+          <Page key="pipes">
+            <Suspense fallback={null}>
+              <Pipes onBack={() => setScreen('hub')} />
+            </Suspense>
+          </Page>
+        )}
+        {screen === 'learn' && (
+          <Page key="learn">
+            <Suspense fallback={null}>
+              <Learn onBack={() => setScreen('hub')} />
             </Suspense>
           </Page>
         )}

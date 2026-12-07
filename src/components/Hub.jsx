@@ -45,9 +45,34 @@ function PetTileArt() {
   )
 }
 
+function PipesTileArt() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full">
+      <path d="M0 30 H40 A20 20 0 0 1 60 50 V70 A20 20 0 0 0 80 90 H100" stroke="#155e75" strokeWidth="24" fill="none" />
+      <path d="M0 30 H40 A20 20 0 0 1 60 50 V70 A20 20 0 0 0 80 90 H100" stroke="#22d3ee" strokeWidth="16" fill="none" />
+      <path d="M0 30 H40 A20 20 0 0 1 60 50 V70 A20 20 0 0 0 80 90 H100" stroke="#fff" strokeOpacity=".5" strokeWidth="4" fill="none" />
+      <circle cx="40" cy="30" r="10" fill="#ef4444" stroke="#7f1d1d" strokeWidth="3" />
+      <path d="M74 8 L77 16 L86 16 L79 21 L82 29 L74 24 L66 29 L69 21 L62 16 L71 16Z" fill="#fde047" stroke="#a16207" strokeWidth="2" />
+    </svg>
+  )
+}
+
+function LearnTileArt() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full">
+      <text x="8" y="62" fontFamily="Fredoka, sans-serif" fontWeight="700" fontSize="54" fill="#fff" stroke="#9d174d" strokeWidth="3">A</text>
+      <text x="48" y="54" fontFamily="Fredoka, sans-serif" fontWeight="700" fontSize="40" fill="#fde047" stroke="#a16207" strokeWidth="3">b</text>
+      <text x="56" y="94" fontFamily="Fredoka, sans-serif" fontWeight="700" fontSize="42" fill="#a5f3fc" stroke="#0e7490" strokeWidth="3">3</text>
+      <path d="M14 82 q10 -10 22 0" stroke="#fff" strokeWidth="5" fill="none" strokeLinecap="round" strokeDasharray="2 8" />
+    </svg>
+  )
+}
+
 export const APPS = [
   { id: 'puzzle', label: 'PuzleMágico', art: PuzzleArt, color: 'linear-gradient(145deg,#f472b6,#8b5cf6)' },
   { id: 'pet', label: 'Mi Mascota', art: PetTileArt, color: 'linear-gradient(160deg,#fde68a,#f472b6)' },
+  { id: 'learn', label: 'Aprendo', art: LearnTileArt, color: 'linear-gradient(160deg,#f9a8d4,#a855f7)' },
+  { id: 'pipes', label: 'Tuberías', art: PipesTileArt, color: 'linear-gradient(160deg,#86efac,#0d9488)' },
   { id: 'aquarium', label: 'Acuario', art: FishArt, color: 'linear-gradient(160deg,#38bdf8,#1d4ed8)' },
 ]
 
@@ -70,10 +95,10 @@ export default function Hub({ gallery, onOpen }) {
             onClick={(e) => { sfx.snap(); mascot('happy'); burst(e.clientX, e.clientY, { count: 10 }); setTimeout(() => onOpen(a.id), 180) }}
             className="flex flex-col items-center gap-2"
           >
-            <div className="rounded-[40px] border-[6px] border-white toy-shadow p-[8%]" style={{ background: a.color, width: 'clamp(140px,32vmin,270px)', height: 'clamp(140px,32vmin,270px)' }}>
+            <div className="rounded-[40px] border-[6px] border-white toy-shadow p-[8%]" style={{ background: a.color, width: 'clamp(110px,24vmin,220px)', height: 'clamp(110px,24vmin,220px)' }}>
               <a.art />
             </div>
-            <span className="font-bold text-violet-700" style={{ fontSize: 'clamp(18px,3.6vmin,30px)' }}>{a.label}</span>
+            <span className="font-bold text-violet-700" style={{ fontSize: 'clamp(16px,3vmin,26px)' }}>{a.label}</span>
           </motion.button>
         ))}
       </div>
