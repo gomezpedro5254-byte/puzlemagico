@@ -19,5 +19,5 @@ Todo vive en una sola app, "Mundo Mágico": primero un menú grande para elegir 
 5. **Clásicos Tranquilos** — laberintos de dedo, unir los puntos, cuentos con mis fotos.
 
 ## Ideas nuevas para sumar
-- **Mascota virtual** — cuidar al gatito o al perrito (darle de comer, bañarlo, jugar, dormirlo), sin castigos: nunca se enferma ni se muere si no se juega.
+- **Mascota virtual** (HECHA: Mi Mascota) — cuidar al gatito o al perrito (darle de comer, bañarlo, jugar, dormirlo), sin castigos: nunca se enferma ni se muere si no se juega.
 - **Acuario de dibujos** (HECHO) — dibuja un pez (o cualquier bicho) y cobra vida nadando en su pecera.

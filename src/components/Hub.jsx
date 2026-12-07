@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Title, ParentLock } from './Home'
 import ParentGate from './ParentGate'
 import ParentPanel from './ParentPanel'
+import { PetArt } from './Mascot'
 import { sfx } from '../lib/audio'
 import { burst, mascot } from '../lib/fx'
 
@@ -35,8 +36,18 @@ function FishArt() {
   )
 }
 
+function PetTileArt() {
+  return (
+    <div className="relative w-full h-full">
+      <div className="absolute left-0 bottom-0 w-[62%]"><PetArt kind="cat" mood="happy" /></div>
+      <div className="absolute right-0 bottom-0 w-[62%]"><PetArt kind="dog" mood="love" /></div>
+    </div>
+  )
+}
+
 export const APPS = [
   { id: 'puzzle', label: 'PuzleMágico', art: PuzzleArt, color: 'linear-gradient(145deg,#f472b6,#8b5cf6)' },
+  { id: 'pet', label: 'Mi Mascota', art: PetTileArt, color: 'linear-gradient(160deg,#fde68a,#f472b6)' },
   { id: 'aquarium', label: 'Acuario', art: FishArt, color: 'linear-gradient(160deg,#38bdf8,#1d4ed8)' },
 ]
 
