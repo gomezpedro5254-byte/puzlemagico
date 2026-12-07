@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, House, Volume2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Volume2 } from 'lucide-react'
 import { RoundBtn } from '../../components/ui'
 import { ALPHABET, LETTERS, NUMBERS, QUIZ_SKIP, WORDS, numName, resample, toPath } from './glyphs'
 import { useT } from '../../lib/i18n'
@@ -349,7 +349,6 @@ export default function Learn({ onBack }) {
   return (
     <div className="h-full w-full flex flex-col">
       <div className="flex items-center gap-2 p-2 pr-[76px] shrink-0 min-h-[72px]" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-        <RoundBtn label="Volver al inicio" onClick={onBack} color="linear-gradient(145deg,#fcd34d,#f59e0b)" size={52}><House size={26} strokeWidth={2.6} /></RoundBtn>
         {act && <RoundBtn label="Volver" onClick={() => setAct(null)} color="linear-gradient(145deg,#c4b5fd,#8b5cf6)" size={52}><ArrowLeft size={26} strokeWidth={3} /></RoundBtn>}
       </div>
       <div className="flex-1 min-h-0 relative">

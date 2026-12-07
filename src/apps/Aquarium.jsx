@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Cookie, House, Plus, Trash2 } from 'lucide-react'
+import { Cookie, Plus, Trash2 } from 'lucide-react'
 import { RoundBtn } from '../components/ui'
 import DrawFish from './DrawFish'
 import { sfx } from '../lib/audio'
@@ -348,9 +348,6 @@ export default function Aquarium({ onBack }) {
   return (
     <div className="h-full w-full flex flex-col">
       <div className="flex items-center gap-2 p-2 pr-[76px] shrink-0 min-h-[72px]" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-        <RoundBtn label="Volver al inicio" onClick={onBack} color="linear-gradient(145deg,#fcd34d,#f59e0b)" size={56}>
-          <House size={28} strokeWidth={2.6} />
-        </RoundBtn>
         <div className="flex-1" />
         <motion.div animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 1.6, repeat: Infinity }}>
           <RoundBtn label="Dibujar un pez" onClick={() => setDrawing('fish')} color="linear-gradient(145deg,#f472b6,#db2777)" size={64}>

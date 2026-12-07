@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Clock, Globe, KeyRound, Mic, Trash2, Volume2, X } from 'lucide-react'
+import { Clock, Globe, KeyRound, Mic, Monitor, Trash2, Volume2, X } from 'lucide-react'
+import { nameStore, setName } from '../os/osStore'
 import { addBonus, limitStore, pinStore, remaining, resetToday, setLimit, setPin, usageStore } from '../lib/playtime'
 import { useStore } from '../lib/store'
 import { LANGS, setLang, useT } from '../lib/i18n'
@@ -14,6 +15,26 @@ function Flag({ l }) {
     <span className="inline-flex w-7 h-5 rounded overflow-hidden border border-slate-200" style={{ flexDirection: l.vertical ? 'row' : 'column' }}>
       <span className="flex-1" style={{ background: a }} /><span className="flex-1" style={{ background: b }} /><span className="flex-1" style={{ background: c }} />
     </span>
+  )
+}
+
+function NameSection() {
+  const t = useT()
+  const name = useStore(nameStore)
+  const [v, setV] = useState(name)
+  return (
+    <section className="rounded-2xl bg-violet-50 p-4">
+      <h3 className="font-bold text-slate-800 flex items-center gap-2"><Monitor size={18} /> {t('compuName')}</h3>
+      <p className="text-sm text-slate-500 mt-1">{t('compuNameHint')}</p>
+      <input
+        value={v}
+        maxLength={16}
+        placeholder={t('namePh')}
+        onChange={(e) => { setV(e.target.value); setName(e.target.value) }}
+        className="mt-3 w-full max-w-xs rounded-xl border-2 border-violet-200 px-3 py-2 text-lg font-semibold text-violet-700 outline-none focus:border-violet-500 bg-white"
+      />
+      <p className="text-sm text-violet-600 mt-2 font-semibold">{v.trim() ? t('compuOf', { name: v.trim() }) : t('myCompu')}</p>
+    </section>
   )
 }
 
@@ -150,6 +171,7 @@ export default function ParentPanel({ gallery, onClose }) {
         </div>
         <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4" style={{ touchAction: 'pan-y' }}>
           <LangSection />
+          <NameSection />
           <VoiceSection />
           <TimeSection />
           <PinSection />

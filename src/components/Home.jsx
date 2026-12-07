@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Camera, House, Images, Lock, Sparkles } from 'lucide-react'
+import { Camera, Images, Lock, Sparkles } from 'lucide-react'
 import { RoundBtn } from './ui'
 import { sfx } from '../lib/audio'
 import { mascot } from '../lib/fx'
@@ -134,11 +134,6 @@ export default function Home({ gallery, onPick, onBack }) {
         </div>
       </div>
 
-      <div className="fixed top-2 left-2 z-[60]" style={{ marginTop: 'env(safe-area-inset-top)' }}>
-        <RoundBtn label="Volver al inicio" onClick={onBack} color="linear-gradient(145deg,#fcd34d,#f59e0b)" size={56}>
-          <House size={28} strokeWidth={2.6} />
-        </RoundBtn>
-      </div>
 
       <AnimatePresence>
         {busy && (

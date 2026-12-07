@@ -5,61 +5,11 @@ import { RoundBtn } from '../components/ui'
 import { sfx } from '../lib/audio'
 import { burst, mascot } from '../lib/fx'
 import { useSize } from '../lib/store'
+import { floodFill } from '../lib/flood'
 import { FISH_SHAPES, FOOD_SHAPES, STAMPS, svgImage } from './fishParts'
 
 const CW = 720, CH = 480
 const COLORS = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#a16207', '#1e1b4b', '#ffffff']
-
-/** Relleno con balde: si la pintura "se escapa" hasta el borde, no rellena (no hay figura cerrada). */
-function floodFill(ctx, x, y, hex) {
-  const img = ctx.getImageData(0, 0, CW, CH)
-  const d = img.data
-  const i0 = (y * CW + x) * 4
-  const t = [d[i0], d[i0 + 1], d[i0 + 2], d[i0 + 3]]
-  const n = parseInt(hex.slice(1), 16)
-  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255]
-  if (Math.abs(t[0] - c[0]) + Math.abs(t[1] - c[1]) + Math.abs(t[2] - c[2]) < 10 && t[3] > 250) return 'same'
-  const same = (p) => {
-    const a = d[p + 3]
-    if (t[3] < 40) return a < 90
-    return a > 40 && Math.abs(d[p] - t[0]) + Math.abs(d[p + 1] - t[1]) + Math.abs(d[p + 2] - t[2]) < 90
-  }
-  const seen = new Uint8Array(CW * CH)
-  const stack = [x, y]
-  const fill = []
-  while (stack.length) {
-    const py = stack.pop(), px = stack.pop()
-    const k = py * CW + px
-    if (seen[k]) continue
-    seen[k] = 1
-    if (!same(k * 4)) continue
-    if (px === 0 || py === 0 || px === CW - 1 || py === CH - 1) return 'leak'
-    fill.push(k)
-    stack.push(px + 1, py, px - 1, py, px, py + 1, px, py - 1)
-  }
-  const done = new Uint8Array(CW * CH)
-  for (const k of fill) { const p = k * 4; d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255; done[k] = 1 }
-  // engorda el borde 2 píxeles: tapa el borde semitransparente del trazo para que no quede una línea clara
-  let edge = fill
-  for (let pass = 0; pass < 2; pass++) {
-    const next = []
-    for (const k of edge) {
-      for (const nk of [k + 1, k - 1, k + CW, k - CW]) {
-        if (nk < 0 || nk >= CW * CH || done[nk]) continue
-        const p = nk * 4
-        if (d[p + 3] < 250) {
-          const a = d[p + 3] / 255
-          d[p] = Math.round(d[p] * a + c[0] * (1 - a)); d[p + 1] = Math.round(d[p + 1] * a + c[1] * (1 - a)); d[p + 2] = Math.round(d[p + 2] * a + c[2] * (1 - a)); d[p + 3] = 255
-          done[nk] = 1; next.push(nk)
-        }
-      }
-    }
-    edge = next
-  }
-  ctx.putImageData(img, 0, 0)
-  return 'ok'
-}
-
 
 /** Pizarrón para dibujar un pez (o su comida): lápiz, balde, partes listas y formas. */
 export default function DrawFish({ onCancel, onDone, mode = 'fish' }) {
@@ -127,7 +77,7 @@ export default function DrawFish({ onCancel, onDone, mode = 'fish' }) {
     const c = ctx()
     if (tool === 'bucket') {
       snapshot()
-      const res = floodFill(c, Math.round(Math.max(0, Math.min(CW - 1, p.x))), Math.round(Math.max(0, Math.min(CH - 1, p.y))), color)
+      const res = floodFill(c, Math.round(Math.max(0, Math.min(CW - 1, p.x))), Math.round(Math.max(0, Math.min(CH - 1, p.y))), color, CW, CH)
       if (res === 'ok') { sfx.stamp(); burst(e.clientX, e.clientY, { count: 8, kind: 'dot' }) }
       else { history.current.pop(); setCanUndo(history.current.length > 0); if (res === 'leak') { sfx.wrong(); mascot('think', 2000) } }
       return

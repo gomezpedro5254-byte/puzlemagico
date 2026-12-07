@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
-import { Apple, Bath, Hand, House, Moon, Repeat2, Shirt, ShowerHead, Sun } from 'lucide-react'
+import { Apple, Bath, Hand, Moon, Repeat2, Shirt, ShowerHead, Sun } from 'lucide-react'
 import { RoundBtn } from '../components/ui'
 import { PetArt } from '../components/Mascot'
 import { FOODS, WEAR, WEAR_BOX } from './petItems'
@@ -326,9 +326,6 @@ export default function Pet({ onBack }) {
   if (!pet.kind) {
     return (
       <div className="h-full w-full relative">
-        <div className="absolute top-2 left-2 z-10" style={{ marginTop: 'env(safe-area-inset-top)' }}>
-          <RoundBtn label="Volver al inicio" onClick={onBack} color="linear-gradient(145deg,#fcd34d,#f59e0b)" size={56}><House size={28} strokeWidth={2.6} /></RoundBtn>
-        </div>
         <Choose onPick={(k) => setPet((p) => ({ ...p, kind: k }))} />
       </div>
     )
@@ -343,7 +340,6 @@ export default function Pet({ onBack }) {
     <div className="h-full w-full flex flex-col">
       {/* barra superior */}
       <div className="flex items-center gap-2 p-2 pr-[76px] shrink-0 min-h-[72px] relative z-10" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-        <RoundBtn label="Volver al inicio" onClick={onBack} color="linear-gradient(145deg,#fcd34d,#f59e0b)" size={56}><House size={28} strokeWidth={2.6} /></RoundBtn>
         <div className="flex-1" />
         <RoundBtn label="Cambiar de mascota" onClick={() => { setPet((p) => ({ ...p, kind: p.kind === 'cat' ? 'dog' : 'cat' })); setSleeping(false); setMood('happy') }} color="linear-gradient(145deg,#e9d5ff,#a78bfa)" size={52}>
           <div className="w-9 -mb-1"><PetArt kind={pet.kind === 'cat' ? 'dog' : 'cat'} mood="idle" /></div>

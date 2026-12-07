@@ -1,15 +1,8 @@
-import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Title, ParentLock } from './Home'
-import ParentGate from './ParentGate'
-import ParentPanel from './ParentPanel'
-import { PetArt } from './Mascot'
-import { sfx } from '../lib/audio'
-import { useT } from '../lib/i18n'
-import { burst, mascot } from '../lib/fx'
+import { PetArt } from '../components/Mascot'
+import AnalogClock from './Clock'
 
 /** Dibujitos propios para cada app (más lindos que un ícono genérico). */
-function PuzzleArt() {
+export function PuzzleArt() {
   return (
     <svg viewBox="0 0 100 100" className="w-full h-full">
       <path d="M14 18h26a8 8 0 1 1 14 0h28v26a8 8 0 1 0 0 14v26H54a8 8 0 1 0-14 0H14V58a8 8 0 1 1 0-14z" fill="#fff" opacity=".95" />
@@ -21,7 +14,7 @@ function PuzzleArt() {
   )
 }
 
-function FishArt() {
+export function FishArt() {
   return (
     <svg viewBox="0 0 100 100" className="w-full h-full">
       <circle cx="78" cy="22" r="6" fill="none" stroke="#fff" strokeWidth="3" opacity=".8" />
@@ -37,7 +30,7 @@ function FishArt() {
   )
 }
 
-function PetTileArt() {
+export function PetTileArt() {
   return (
     <div className="relative w-full h-full">
       <div className="absolute left-0 bottom-0 w-[62%]"><PetArt kind="cat" mood="happy" /></div>
@@ -46,7 +39,7 @@ function PetTileArt() {
   )
 }
 
-function PipesTileArt() {
+export function PipesTileArt() {
   return (
     <svg viewBox="0 0 100 100" className="w-full h-full">
       <path d="M0 30 H40 A20 20 0 0 1 60 50 V70 A20 20 0 0 0 80 90 H100" stroke="#155e75" strokeWidth="24" fill="none" />
@@ -58,7 +51,7 @@ function PipesTileArt() {
   )
 }
 
-function LearnTileArt() {
+export function LearnTileArt() {
   return (
     <svg viewBox="0 0 100 100" className="w-full h-full">
       <text x="8" y="62" fontFamily="Fredoka, sans-serif" fontWeight="700" fontSize="54" fill="#fff" stroke="#9d174d" strokeWidth="3">A</text>
@@ -69,47 +62,37 @@ function LearnTileArt() {
   )
 }
 
-export const APPS = [
-  { id: 'puzzle', label: 'puzzle', art: PuzzleArt, color: 'linear-gradient(145deg,#f472b6,#8b5cf6)' },
-  { id: 'pet', label: 'pet', art: PetTileArt, color: 'linear-gradient(160deg,#fde68a,#f472b6)' },
-  { id: 'learn', label: 'learn', art: LearnTileArt, color: 'linear-gradient(160deg,#f9a8d4,#a855f7)' },
-  { id: 'pipes', label: 'pipes', art: PipesTileArt, color: 'linear-gradient(160deg,#86efac,#0d9488)' },
-  { id: 'aquarium', label: 'aquarium', art: FishArt, color: 'linear-gradient(160deg,#38bdf8,#1d4ed8)' },
-]
+export function ClockTileArt() {
+  return <div className="w-full h-full p-[4%]"><AnalogClock total={10 * 60 + 10} /></div>
+}
 
-export default function Hub({ gallery, onOpen }) {
-  const t = useT()
-  const [gate, setGate] = useState(false)
-  const [parent, setParent] = useState(false)
+export function PaintTileArt() {
   return (
-    <div className="h-full w-full flex flex-col items-center justify-center gap-[5vmin] p-4" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
-      <Title text={t('world')} />
-      <div className="flex flex-wrap items-center justify-center" style={{ gap: 'clamp(16px,4vmin,40px)' }}>
-        {APPS.map((a, i) => (
-          <motion.button
-            key={a.id}
-            aria-label={t(a.label)}
-            initial={{ scale: 0, rotate: -12 }}
-            animate={{ scale: 1, rotate: [-2, 2, -2] }}
-            transition={{ scale: { type: 'spring', stiffness: 260, damping: 14, delay: i * 0.1 }, rotate: { duration: 4 + i, repeat: Infinity, ease: 'easeInOut' } }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={(e) => { sfx.snap(); mascot('happy'); burst(e.clientX, e.clientY, { count: 10 }); setTimeout(() => onOpen(a.id), 180) }}
-            className="flex flex-col items-center gap-2"
-          >
-            <div className="rounded-[40px] border-[6px] border-white toy-shadow p-[8%]" style={{ background: a.color, width: 'clamp(110px,24vmin,220px)', height: 'clamp(110px,24vmin,220px)' }}>
-              <a.art />
-            </div>
-            <span className="font-bold text-violet-700" style={{ fontSize: 'clamp(16px,3vmin,26px)' }}>{t(a.label)}</span>
-          </motion.button>
-        ))}
-      </div>
+    <svg viewBox="0 0 100 100" className="w-full h-full">
+      <path d="M50 8 C20 8 6 30 8 52 C10 78 30 92 50 92 C60 92 62 84 58 78 C54 72 58 66 66 66 L76 66 C88 66 94 58 92 46 C88 22 72 8 50 8Z" fill="#fef3c7" stroke="#92400e" strokeWidth="4" />
+      <circle cx="30" cy="36" r="8" fill="#ef4444" /><circle cx="50" cy="24" r="8" fill="#facc15" /><circle cx="72" cy="34" r="8" fill="#3b82f6" /><circle cx="26" cy="60" r="8" fill="#22c55e" />
+      <path d="M62 96 L86 56" stroke="#a16207" strokeWidth="7" strokeLinecap="round" /><path d="M86 56 L92 44" stroke="#ec4899" strokeWidth="9" strokeLinecap="round" />
+    </svg>
+  )
+}
 
-      <ParentLock onUnlock={() => { sfx.magic(); setGate(true) }} />
-      <AnimatePresence>
-        {gate && <ParentGate key="gate" onPass={() => { setGate(false); setParent(true) }} onCancel={() => setGate(false)} />}
-        {parent && <ParentPanel key="panel" gallery={gallery} onClose={() => setParent(false)} />}
-      </AnimatePresence>
-    </div>
+export function CalcTileArt() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full">
+      <rect x="16" y="6" width="68" height="88" rx="12" fill="#fff" stroke="#1e3a8a" strokeWidth="4" />
+      <rect x="24" y="14" width="52" height="20" rx="5" fill="#bbf7d0" /><text x="70" y="30" textAnchor="end" fontSize="16" fontWeight="700" fill="#166534">2+3</text>
+      {[0, 1, 2].map((r) => [0, 1, 2].map((c) => <rect key={r + '' + c} x={24 + c * 18} y={42 + r * 16} width="14" height="12" rx="4" fill={['#f472b6', '#facc15', '#60a5fa'][(r + c) % 3]} />))}
+    </svg>
+  )
+}
+
+export function WallsTileArt() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full">
+      <rect x="8" y="14" width="84" height="64" rx="8" fill="#7dd3fc" stroke="#fff" strokeWidth="5" />
+      <circle cx="72" cy="32" r="9" fill="#fde047" />
+      <path d="M10 70 L36 40 L56 62 L68 50 L90 72 L90 76 L10 76Z" fill="#22c55e" />
+      <rect x="40" y="80" width="20" height="10" fill="#fff" /><rect x="28" y="88" width="44" height="6" rx="3" fill="#fff" />
+    </svg>
   )
 }

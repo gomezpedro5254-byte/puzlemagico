@@ -44,6 +44,12 @@ const D = {
     l_letters: 'Letras', l_numbers: 'Números', l_count: 'Contar', l_first: '¿Con qué empieza?',
     s_letterWord: '{L}... de {w}', s_zero: 'cero. ¡No hay nada!', s_howMany: '¿Cuántos hay? ¡Tocalos para contar!', s_yesNum: '¡Sí! ¡{n}!', s_countAgain: 'Mmm, ¡contemos otra vez!',
     s_whichLetter: '¿Con qué letra empieza {w}?', s_yesLetter: '¡Muy bien! {w} empieza con {L}', s_noLetter: '{L}... no. Escuchá: {w}', s_voiceTest: '¡Hola! ¡Vamos a jugar!',
+    // compu de juguete
+    clock: 'Reloj', paint: 'Pintar', calc: 'Calculadora', walls: 'Fondos', start: 'Inicio', shutdown: 'Apagar',
+    compuOf: 'La compu de {name}', myCompu: 'Mi compu', compuName: 'Nombre de la compu', compuNameHint: 'Aparece arriba en el escritorio. Por ejemplo, el nombre de la nena.', namePh: 'Nombre',
+    c_explore: 'Mover agujas', c_quiz: '¿Qué hora es?', c_set: 'Poné la hora',
+    s_whatTime: '¿Qué hora es?', s_setTime: 'Poné el reloj en: {time}', s_yesTime: '¡Sí! {time}', s_tryTime: '¡Casi! Probemos otra vez',
+    s_plus: 'más', s_minus: 'menos', s_equals: 'es', s_saved: '¡Lo guardé! Ahora lo podés usar en el puzle', s_wallpaper: '¡Qué lindo fondo!', s_bye: '¡Chau! ¡Hasta luego!',
   },
   it: {
     world: 'Mondo Magico', puzzle: 'PuzzleMagico', pet: 'Il mio Cucciolo', learn: 'Imparo', pipes: 'Tubi', aquarium: 'Acquario',
@@ -62,6 +68,11 @@ const D = {
     l_letters: 'Lettere', l_numbers: 'Numeri', l_count: 'Contare', l_first: 'Con che lettera inizia?',
     s_letterWord: '{L}... come {w}', s_zero: 'zero. Non c’è niente!', s_howMany: 'Quanti sono? Toccali per contare!', s_yesNum: 'Sì! {n}!', s_countAgain: 'Mmm, contiamo di nuovo!',
     s_whichLetter: 'Con che lettera inizia {w}?', s_yesLetter: 'Bravissima! {w} inizia con la {L}', s_noLetter: '{L}... no. Ascolta: {w}', s_voiceTest: 'Ciao! Giochiamo insieme!',
+    clock: 'Orologio', paint: 'Disegno', calc: 'Calcolatrice', walls: 'Sfondi', start: 'Start', shutdown: 'Spegni',
+    compuOf: 'Il computer di {name}', myCompu: 'Il mio computer', compuName: 'Nome del computer', compuNameHint: 'Appare in alto sulla scrivania. Per esempio, il nome della bambina.', namePh: 'Nome',
+    c_explore: 'Muovi le lancette', c_quiz: 'Che ore sono?', c_set: 'Metti l’ora',
+    s_whatTime: 'Che ore sono?', s_setTime: 'Metti l’orologio su: {time}', s_yesTime: 'Sì! {time}', s_tryTime: 'Quasi! Riproviamo',
+    s_plus: 'più', s_minus: 'meno', s_equals: 'fa', s_saved: 'Salvato! Ora puoi usarlo nel puzzle', s_wallpaper: 'Che bello sfondo!', s_bye: 'Ciao! A presto!',
   },
   en: {
     world: 'Magic World', puzzle: 'MagicPuzzle', pet: 'My Pet', learn: 'Learn', pipes: 'Pipes', aquarium: 'Aquarium',
@@ -80,6 +91,11 @@ const D = {
     l_letters: 'Letters', l_numbers: 'Numbers', l_count: 'Counting', l_first: 'Which letter?',
     s_letterWord: '{L}... for {w}', s_zero: 'zero. There’s nothing!', s_howMany: 'How many are there? Tap them to count!', s_yesNum: 'Yes! {n}!', s_countAgain: 'Hmm, let’s count again!',
     s_whichLetter: 'What letter does {w} start with?', s_yesLetter: 'Great job! {w} starts with {L}', s_noLetter: '{L}... no. Listen: {w}', s_voiceTest: 'Hi there! Let’s play!',
+    clock: 'Clock', paint: 'Paint', calc: 'Calculator', walls: 'Wallpapers', start: 'Start', shutdown: 'Turn off',
+    compuOf: '{name}’s computer', myCompu: 'My computer', compuName: 'Computer name', compuNameHint: 'Shows at the top of the desktop. For example, your child’s name.', namePh: 'Name',
+    c_explore: 'Move the hands', c_quiz: 'What time is it?', c_set: 'Set the time',
+    s_whatTime: 'What time is it?', s_setTime: 'Set the clock to: {time}', s_yesTime: 'Yes! {time}', s_tryTime: 'Almost! Let’s try again',
+    s_plus: 'plus', s_minus: 'minus', s_equals: 'is', s_saved: 'Saved! Now you can use it in the puzzle', s_wallpaper: 'What a pretty background!', s_bye: 'Bye bye! See you soon!',
   },
 }
 

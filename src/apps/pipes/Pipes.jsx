@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Grid3x3, House, Lock, Play, RotateCcw, Star } from 'lucide-react'
+import { ArrowRight, Grid3x3, Lock, Play, RotateCcw, Star } from 'lucide-react'
 import { RoundBtn } from '../../components/ui'
 import { DX, DY, LEVEL_COUNT, ends, makeLevel, opp, simulate } from './levels'
 import { sfx } from '../../lib/audio'
@@ -239,7 +239,6 @@ function Game({ n, onWin, onLevels, onBack }) {
   return (
     <div className="h-full w-full flex flex-col">
       <div className="flex items-center gap-2 p-2 pr-[76px] shrink-0 min-h-[72px]" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-        <RoundBtn label="Volver al inicio" onClick={onBack} color="linear-gradient(145deg,#fcd34d,#f59e0b)" size={52}><House size={26} strokeWidth={2.6} /></RoundBtn>
         <RoundBtn label="Niveles" onClick={onLevels} color="linear-gradient(145deg,#c4b5fd,#8b5cf6)" size={52}><Grid3x3 size={26} strokeWidth={2.6} /></RoundBtn>
         <div className="px-3 h-12 rounded-full bg-white/70 flex items-center font-bold text-violet-700 text-xl">{n + 1}</div>
         <div className="flex-1" />
@@ -311,7 +310,6 @@ function Levels({ done, onPick, onBack }) {
   return (
     <div className="h-full w-full flex flex-col items-center p-3 gap-3">
       <div className="self-stretch flex items-center gap-2 pr-[76px]" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-        <RoundBtn label="Volver al inicio" onClick={onBack} color="linear-gradient(145deg,#fcd34d,#f59e0b)" size={56}><House size={28} strokeWidth={2.6} /></RoundBtn>
       </div>
       <div className="flex-1 min-h-0 w-full flex items-center justify-center">
         <div className="grid grid-cols-5 gap-3" style={{ width: 'min(92vw, 120vh)', maxWidth: 640 }}>
