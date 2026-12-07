@@ -6,7 +6,7 @@ import ParentGate from '../components/ParentGate'
 import ParentPanel from '../components/ParentPanel'
 import AnalogClock, { digital, timePhrase } from './Clock'
 import { Wallpaper } from './wallpapers'
-import { CalcTileArt, ClockTileArt, FishArt, LearnTileArt, PaintTileArt, PetTileArt, PipesTileArt, PuzzleArt, WallsTileArt } from './arts'
+import { CalcTileArt, ClockTileArt, MusicTileArt, FishArt, LearnTileArt, PaintTileArt, PetTileArt, PipesTileArt, PuzzleArt, WallsTileArt } from './arts'
 import { nameStore, wallStore } from './osStore'
 import { sfx } from '../lib/audio'
 import { burst, mascot } from '../lib/fx'
@@ -17,6 +17,7 @@ import { useStore } from '../lib/store'
 export const OS_APPS = [
   { id: 'puzzle', art: PuzzleArt, color: 'linear-gradient(145deg,#f472b6,#8b5cf6)' },
   { id: 'pet', art: PetTileArt, color: 'linear-gradient(160deg,#fde68a,#f472b6)' },
+  { id: 'music', art: MusicTileArt, color: 'linear-gradient(160deg,#fdba74,#db2777)' },
   { id: 'learn', art: LearnTileArt, color: 'linear-gradient(160deg,#f9a8d4,#a855f7)' },
   { id: 'clock', art: ClockTileArt, color: 'linear-gradient(160deg,#c4b5fd,#6366f1)' },
   { id: 'paint', art: PaintTileArt, color: 'linear-gradient(160deg,#fdba74,#ef4444)' },

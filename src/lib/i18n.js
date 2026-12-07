@@ -50,6 +50,10 @@ const D = {
     c_explore: 'Mover agujas', c_quiz: '¿Qué hora es?', c_set: 'Poné la hora',
     s_whatTime: '¿Qué hora es?', s_setTime: 'Poné el reloj en: {time}', s_yesTime: '¡Sí! {time}', s_tryTime: '¡Casi! Probemos otra vez',
     s_plus: 'más', s_minus: 'menos', s_equals: 'es', s_saved: '¡Lo guardé! Ahora lo podés usar en el puzle', s_wallpaper: '¡Qué lindo fondo!', s_bye: '¡Chau! ¡Hasta luego!',
+    music: 'Música', m_piano: 'Piano', m_songs: 'Canciones', m_drums: 'Batería', m_beat: 'Ritmo',
+    i_piano: 'Piano', i_bells: 'Campanitas', i_trumpet: 'Trompeta', i_cat: 'Gatito', i_dog: 'Perrito', i_robot: 'Robot',
+    song_twinkle: 'Estrellita', song_joy: 'Himno de la alegría', song_lamb: 'La ovejita', song_john: 'Martinillo',
+    s_yourTurn: '¡Ahora vos! Tocá la tecla que brilla', s_songDone: '¡Bravo! ¡Tocaste {song}!',
   },
   it: {
     world: 'Mondo Magico', puzzle: 'PuzzleMagico', pet: 'Il mio Cucciolo', learn: 'Imparo', pipes: 'Tubi', aquarium: 'Acquario',
@@ -73,6 +77,10 @@ const D = {
     c_explore: 'Muovi le lancette', c_quiz: 'Che ore sono?', c_set: 'Metti l’ora',
     s_whatTime: 'Che ore sono?', s_setTime: 'Metti l’orologio su: {time}', s_yesTime: 'Sì! {time}', s_tryTime: 'Quasi! Riproviamo',
     s_plus: 'più', s_minus: 'meno', s_equals: 'fa', s_saved: 'Salvato! Ora puoi usarlo nel puzzle', s_wallpaper: 'Che bello sfondo!', s_bye: 'Ciao! A presto!',
+    music: 'Musica', m_piano: 'Pianoforte', m_songs: 'Canzoni', m_drums: 'Batteria', m_beat: 'Ritmo',
+    i_piano: 'Piano', i_bells: 'Campanelli', i_trumpet: 'Tromba', i_cat: 'Gattino', i_dog: 'Cagnolino', i_robot: 'Robot',
+    song_twinkle: 'Brilla brilla stellina', song_joy: 'Inno alla gioia', song_lamb: 'La pecorella', song_john: 'Fra Martino',
+    s_yourTurn: 'Ora tocca a te! Premi il tasto che brilla', s_songDone: 'Bravissima! Hai suonato {song}!',
   },
   en: {
     world: 'Magic World', puzzle: 'MagicPuzzle', pet: 'My Pet', learn: 'Learn', pipes: 'Pipes', aquarium: 'Aquarium',
@@ -96,6 +104,10 @@ const D = {
     c_explore: 'Move the hands', c_quiz: 'What time is it?', c_set: 'Set the time',
     s_whatTime: 'What time is it?', s_setTime: 'Set the clock to: {time}', s_yesTime: 'Yes! {time}', s_tryTime: 'Almost! Let’s try again',
     s_plus: 'plus', s_minus: 'minus', s_equals: 'is', s_saved: 'Saved! Now you can use it in the puzzle', s_wallpaper: 'What a pretty background!', s_bye: 'Bye bye! See you soon!',
+    music: 'Music', m_piano: 'Piano', m_songs: 'Songs', m_drums: 'Drums', m_beat: 'Beat',
+    i_piano: 'Piano', i_bells: 'Bells', i_trumpet: 'Trumpet', i_cat: 'Kitty', i_dog: 'Puppy', i_robot: 'Robot',
+    song_twinkle: 'Twinkle Twinkle', song_joy: 'Ode to Joy', song_lamb: 'Mary Had a Little Lamb', song_john: 'Brother John',
+    s_yourTurn: 'Your turn! Press the key that shines', s_songDone: 'Bravo! You played {song}!',
   },
 }
 

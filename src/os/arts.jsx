@@ -76,6 +76,17 @@ export function PaintTileArt() {
   )
 }
 
+export function MusicTileArt() {
+  return (
+    <svg viewBox="0 0 100 100" className="w-full h-full">
+      <rect x="8" y="50" width="84" height="42" rx="8" fill="#fff" stroke="#7c2d12" strokeWidth="4" />
+      {['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#8b5cf6'].map((c, i) => <rect key={i} x={13 + i * 13} y="55" width="10" height="32" rx="3" fill={c} />)}
+      <path d="M40 44 V12 L74 6 V36" fill="none" stroke="#fff" strokeWidth="6" strokeLinejoin="round" />
+      <ellipse cx="33" cy="44" rx="9" ry="7" fill="#fff" /><ellipse cx="67" cy="38" rx="9" ry="7" fill="#fff" />
+    </svg>
+  )
+}
+
 export function CalcTileArt() {
   return (
     <svg viewBox="0 0 100 100" className="w-full h-full">

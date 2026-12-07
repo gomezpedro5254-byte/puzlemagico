@@ -198,3 +198,57 @@ export const sfx = {
     ;[2093, 2637, 3136].forEach((f, i) => tone(f, { t: end + 0.1 + i * 0.08, dur: 0.4, vol: 0.04 }))
   },
 }
+
+// ---------- Instrumentos para la app de Música ----------
+function shaped(freq, { type = 'sawtooth', cutoff = 1800, q = 2, attack = 0.02, dur = 0.5, vol = 0.14, from, to, vibrato = 0 } = {}) {
+  if (muteStore.get()) return
+  const c = ac()
+  if (!c) return
+  const now = c.currentTime
+  const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain()
+  o.type = type
+  f.type = 'lowpass'; f.frequency.value = cutoff; f.Q.value = q
+  o.frequency.setValueAtTime(freq * (from ?? 1), now)
+  if (from) o.frequency.linearRampToValueAtTime(freq * 1.08, now + dur * 0.3)
+  o.frequency.exponentialRampToValueAtTime(freq * (to ?? 1), now + dur)
+  let lfo
+  if (vibrato) {
+    lfo = c.createOscillator(); const lg = c.createGain()
+    lfo.frequency.value = 6; lg.gain.value = freq * vibrato
+    lfo.connect(lg); lg.connect(o.frequency); lfo.start(now); lfo.stop(now + dur + 0.05)
+  }
+  g.gain.setValueAtTime(0.0001, now)
+  g.gain.exponentialRampToValueAtTime(vol, now + attack)
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur)
+  o.connect(f); f.connect(g); g.connect(master)
+  o.start(now); o.stop(now + dur + 0.05)
+}
+
+/** Una nota con el instrumento elegido. */
+export function playNote(inst, freq) {
+  switch (inst) {
+    case 'bells': marimba(freq * 2, 0, 0.3); break
+    case 'trumpet': shaped(freq, { cutoff: freq * 5, attack: 0.05, dur: 0.55, vol: 0.16, vibrato: 0.012 }); break
+    case 'cat': shaped(freq * 2, { cutoff: 2400, q: 6, attack: 0.04, dur: 0.45, vol: 0.13, from: 0.8, to: 0.85 }); break
+    case 'dog': shaped(freq * 1.2, { cutoff: 1200, q: 4, attack: 0.012, dur: 0.18, vol: 0.2, to: 0.55 }); noise(0, 0.05, 0.08, 900); break
+    case 'robot': tone(freq, { dur: 0.25, vol: 0.09, type: 'square' }); tone(freq * 2, { t: 0.03, dur: 0.12, vol: 0.04, type: 'square' }); break
+    default: // piano
+      tone(freq, { dur: 1.3, vol: 0.28, type: 'triangle' })
+      tone(freq * 2, { dur: 0.7, vol: 0.08 })
+      tone(freq * 3, { dur: 0.3, vol: 0.03 })
+  }
+}
+
+/** Golpes de batería sintetizados. */
+export function drum(kind) {
+  switch (kind) {
+    case 'kick': tone(150, { dur: 0.35, vol: 0.6, glide: 42 }); break
+    case 'snare': noise(0, 0.18, 0.4, 1800, 'highpass'); tone(190, { dur: 0.1, vol: 0.25, glide: 140 }); break
+    case 'hat': noise(0, 0.05, 0.25, 7500, 'highpass'); break
+    case 'clap': [0, 0.012, 0.026].forEach((t) => noise(t, 0.09, 0.35, 1400)); break
+    case 'tom': tone(210, { dur: 0.35, vol: 0.45, glide: 110 }); break
+    case 'cowbell': tone(560, { dur: 0.35, vol: 0.08, type: 'square' }); tone(845, { dur: 0.35, vol: 0.06, type: 'square' }); break
+    case 'shaker': noise(0, 0.09, 0.18, 5200); noise(0.1, 0.07, 0.12, 5200); break
+    case 'boing': sfx.boing(); break
+  }
+}

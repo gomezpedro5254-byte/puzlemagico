@@ -13,7 +13,7 @@ Principios para todas las apps:
 Todo vive en una sola app, "Mundo Mágico", que es una **compu de juguete**: se prende con una animación, tiene escritorio con íconos, fondo a elección, barra de tareas con reloj que dice la hora, menú de inicio con estrella, ventanas que salen del ícono y botón de apagar. El nombre ("La compu de ...") se pone en los ajustes de padres.
 
 1. **PuzleMágico** — HECHA: 13 juegos con fotos o con 10 ilustraciones incluidas.
-2. **Música Mágica** — teclas con animalitos, grabar y escuchar su melodía, instrumentos locos, bailá y congelate.
+2. **Música** (HECHA: piano con animalitos y 6 instrumentos, grabadora, 4 canciones guiadas, batería con ritmo) — teclas con animalitos, grabar y escuchar su melodía, instrumentos locos, bailá y congelate.
 3. **Aprendo Jugando** (HECHA: trazar letras y números, contar, ¿con qué letra empieza?) — letras con cosas, contar y tocar, colores y formas, mezcla colores, qué come cada animal, mini programación, tienda de mentira, armar palabras.
 4. **Rincón de Calma** — respirar con el globo, ¿cómo me siento hoy?, arena mágica, lluvia de luces, el monstruo de las preocupaciones.
 5. **Clásicos Tranquilos** — laberintos de dedo, unir los puntos, cuentos con mis fotos.

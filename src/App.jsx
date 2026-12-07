@@ -26,6 +26,7 @@ const Pipes = lazy(() => import('./apps/pipes/Pipes'))
 const Learn = lazy(() => import('./apps/learn/Learn'))
 const ClockApp = lazy(() => import('./os/ClockApp'))
 const PaintApp = lazy(() => import('./os/PaintApp'))
+const MusicApp = lazy(() => import('./os/MusicApp'))
 const CalcApp = lazy(() => import('./os/CalcApp'))
 const WallsApp = lazy(() => import('./os/WallsApp'))
 
@@ -136,6 +137,7 @@ function AppBody({ id, gallery, onClose }) {
     case 'learn': return <Learn onBack={onClose} />
     case 'clock': return <ClockApp />
     case 'paint': return <PaintApp onSave={gallery.add} />
+    case 'music': return <MusicApp />
     case 'calc': return <CalcApp />
     case 'walls': return <WallsApp />
     default: return null
