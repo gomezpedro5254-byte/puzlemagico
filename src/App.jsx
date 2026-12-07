@@ -4,7 +4,7 @@ import { Volume2, VolumeX } from 'lucide-react'
 import Home from './components/Home'
 import Desktop from './os/Desktop'
 import Window from './os/Window'
-import { Boot, PowerOff } from './os/Power'
+import { Boot, LangPick, PowerOff } from './os/Power'
 import GameMenu from './components/GameMenu'
 import GameShell from './components/GameShell'
 import Mascot from './components/Mascot'
@@ -87,7 +87,7 @@ function usePhotos() {
 
 export default function App() {
   const gallery = usePhotos()
-  const [power, setPower] = useState('boot') // boot | on | off
+  const [power, setPower] = useState('boot') // boot | lang | on | off
   const [win, setWin] = useState(null) // { id, rect }
   const muted = useStore(muteStore)
   const resting = usePlaytime()
@@ -110,7 +110,8 @@ export default function App() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {power === 'boot' && <Boot key="boot" onDone={() => setPower('on')} />}
+        {power === 'boot' && <Boot key="boot" onDone={() => setPower('lang')} />}
+        {power === 'lang' && <LangPick key="lang" onDone={() => setPower('on')} />}
         {power === 'off' && <PowerOff key="off" onOn={() => setPower('boot')} />}
       </AnimatePresence>
 

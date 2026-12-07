@@ -3,7 +3,9 @@ import { motion } from 'framer-motion'
 import { Power, Star } from 'lucide-react'
 import { PetArt } from '../components/Mascot'
 import { sfx } from '../lib/audio'
-import { useT } from '../lib/i18n'
+import { LANGS, langStore, setLang, useT } from '../lib/i18n'
+import { say } from '../lib/speak'
+import { useStore } from '../lib/store'
 
 /** Arranque: la compu se prende, los animalitos se despiertan. Tocar para saltear. */
 export function Boot({ onDone }) {
@@ -54,6 +56,43 @@ export function PowerOff({ onOn }) {
       >
         <Power size={64} strokeWidth={2.6} />
       </motion.button>
+    </motion.div>
+  )
+}
+
+const HELLO = { es: '¡Hola! Vamos a jugar', it: 'Ciao! Giochiamo', en: "Hi! Let's play" }
+
+/** Después del arranque: tres banderas grandes para elegir en qué idioma jugar. */
+export function LangPick({ onDone }) {
+  const cur = useStore(langStore)
+  const pick = (id) => {
+    sfx.pop()
+    setLang(id)
+    setTimeout(() => say(HELLO[id]), 60)
+    setTimeout(onDone, 350)
+  }
+  return (
+    <motion.div className="fixed inset-0 z-[150] flex flex-col items-center justify-center gap-[5vmin] p-4" style={{ background: 'radial-gradient(circle at 50% 40%,#6d28d9,#1e1b4b)' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.1 }} transition={{ duration: 0.4 }}>
+      <div className="flex items-end gap-2" style={{ width: 'clamp(200px,38vmin,340px)' }}>
+        <div className="flex-1"><PetArt kind="cat" mood="happy" /></div>
+        <div className="flex-1"><PetArt kind="dog" mood="happy" wag /></div>
+      </div>
+      <div className="flex flex-wrap justify-center gap-[4vmin]">
+        {LANGS.map((l, i) => {
+          const [a, b, c] = l.flag
+          return (
+            <motion.button key={l.id} onClick={() => pick(l.id)} aria-label={l.name}
+              initial={{ scale: 0, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.12, type: 'spring', stiffness: 220, damping: 14 }}
+              whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.9 }}
+              className={`flex flex-col items-center gap-3 rounded-[28px] p-3 border-[6px] toy-shadow ${cur === l.id ? 'bg-white border-yellow-300' : 'bg-white/90 border-white'}`}>
+              <span className="flex rounded-2xl overflow-hidden border-4 border-slate-200" style={{ width: 'clamp(110px,22vmin,190px)', height: 'clamp(74px,15vmin,128px)', flexDirection: l.vertical ? 'row' : 'column' }}>
+                <span className="flex-1" style={{ background: a }} /><span className="flex-1 flex items-center justify-center" style={{ background: b }}>{l.id === 'es' && <span className="rounded-full" style={{ width: '18%', aspectRatio: 1, background: '#f6b40e' }} />}</span><span className="flex-1" style={{ background: c }} />
+              </span>
+              <span className="font-bold text-violet-700" style={{ fontSize: 'clamp(20px,4vmin,34px)' }}>{l.name}</span>
+            </motion.button>
+          )
+        })}
+      </div>
     </motion.div>
   )
 }
