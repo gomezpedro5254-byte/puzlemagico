@@ -1,20 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Check, Eraser, Eye, PaintBucket, Paintbrush, Undo2, X } from 'lucide-react'
+import { Check, Eraser, PaintBucket, Paintbrush, Shapes, Sticker, Undo2, X } from 'lucide-react'
 import { RoundBtn } from '../components/ui'
 import { sfx } from '../lib/audio'
 import { burst, mascot } from '../lib/fx'
 import { useSize } from '../lib/store'
+import { FISH_SHAPES, FOOD_SHAPES, STAMPS, svgImage } from './fishParts'
 
 const CW = 720, CH = 480
 const COLORS = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#a16207', '#1e1b4b', '#ffffff']
-const GUIDES = [
-  // pez alargado
-  'M200 240 L70 140 Q110 240 70 340 Z M200 240 C230 110 470 90 600 200 Q640 240 600 280 C470 390 230 370 200 240 Z',
-  // pez redondo
-  'M230 240 L110 150 Q140 240 110 330 Z M240 240 A170 160 0 1 0 580 240 A170 160 0 1 0 240 240 Z',
-  null,
-]
 
 /** Relleno con balde: si la pintura "se escapa" hasta el borde, no rellena (no hay figura cerrada). */
 function floodFill(ctx, x, y, hex) {
@@ -66,16 +60,20 @@ function floodFill(ctx, x, y, hex) {
   return 'ok'
 }
 
-export default function DrawFish({ onCancel, onDone }) {
+
+/** Pizarrón para dibujar un pez (o su comida): lápiz, balde, partes listas y formas. */
+export default function DrawFish({ onCancel, onDone, mode = 'fish' }) {
+  const food = mode === 'food'
   const cvRef = useRef(null)
   const [areaRef, area] = useSize()
-  const [color, setColor] = useState(COLORS[1])
-  const [tool, setTool] = useState('brush')
+  const [color, setColor] = useState(food ? COLORS[8] : COLORS[1])
+  const [tool, setTool] = useState('shape')
   const [big, setBig] = useState(true)
-  const [guide, setGuide] = useState(0)
+  const [stamp, setStamp] = useState(STAMPS[0])
   const history = useRef([])
   const [canUndo, setCanUndo] = useState(false)
   const stroke = useRef(null)
+  const shapes = food ? FOOD_SHAPES : FISH_SHAPES
 
   useEffect(() => {
     const ctx = cvRef.current.getContext('2d', { willReadFrequently: true })
@@ -98,15 +96,30 @@ export default function DrawFish({ onCancel, onDone }) {
     return { x: ((e.clientX - r.left) / r.width) * CW, y: ((e.clientY - r.top) / r.height) * CH }
   }
 
-  const drawEye = (c, x, y) => {
-    const r = big ? 30 : 18
-    c.save()
+  const placeShape = async (s, e) => {
+    const img = await svgImage(s.svg(color))
+    if (!img) return
+    snapshot()
+    const c = ctx()
     c.globalCompositeOperation = 'source-over'
-    c.fillStyle = '#fff'; c.strokeStyle = '#1e1b4b'; c.lineWidth = r * 0.2
-    c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke()
-    c.fillStyle = '#1e1b4b'; c.beginPath(); c.arc(x + r * 0.25, y + r * 0.1, r * 0.5, 0, 7); c.fill()
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(x + r * 0.4, y - r * 0.15, r * 0.16, 0, 7); c.fill()
-    c.restore()
+    const k = Math.min((CW * (food ? 0.5 : 0.8)) / img.width, (CH * (food ? 0.6 : 0.82)) / img.height)
+    const w = img.width * k, h = img.height * k
+    c.drawImage(img, (CW - w) / 2, (CH - h) / 2, w, h)
+    sfx.magic()
+    if (e) burst(e.clientX, e.clientY, { count: 8 })
+    setTool('stamp')
+  }
+
+  const placeStamp = async (p, e) => {
+    const img = await svgImage(stamp.svg(color))
+    if (!img) return
+    snapshot()
+    const c = ctx()
+    c.globalCompositeOperation = 'source-over'
+    const w = stamp.w * (big ? 1.45 : 1), h = (w * img.height) / img.width
+    c.drawImage(img, p.x - w / 2, p.y - h / 2, w, h)
+    sfx.stamp()
+    burst(e.clientX, e.clientY, { count: 5, kind: 'dot', size: 14 })
   }
 
   const onDown = (e) => {
@@ -119,17 +132,16 @@ export default function DrawFish({ onCancel, onDone }) {
       else { history.current.pop(); setCanUndo(history.current.length > 0); if (res === 'leak') { sfx.wrong(); mascot('think', 2000) } }
       return
     }
-    if (tool === 'eye') {
-      snapshot(); drawEye(c, p.x, p.y); sfx.boing()
-      return
-    }
+    if (tool === 'stamp') { placeStamp(p, e); return }
+    if (tool === 'shape') { setTool('brush') }
     try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* puntero sintético */ }
     snapshot()
     stroke.current = { id: e.pointerId, x: p.x, y: p.y }
-    c.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over'
+    const erase = tool === 'eraser'
+    c.globalCompositeOperation = erase ? 'destination-out' : 'source-over'
     c.strokeStyle = color
     c.fillStyle = color
-    c.lineWidth = (big ? 26 : 12) * (tool === 'eraser' ? 1.6 : 1)
+    c.lineWidth = (big ? 26 : 12) * (erase ? 1.6 : 1)
     c.beginPath(); c.arc(p.x, p.y, c.lineWidth / 2, 0, 7); c.fill()
   }
   const onMove = (e) => {
@@ -154,7 +166,7 @@ export default function DrawFish({ onCancel, onDone }) {
     const pad = 4
     x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(CW - 1, x1 + pad); y1 = Math.min(CH - 1, y1 + pad)
     const w = x1 - x0 + 1, h = y1 - y0 + 1
-    const k = Math.min(1, 220 / Math.max(w, h))
+    const k = Math.min(1, (food ? 120 : 220) / Math.max(w, h))
     const out = document.createElement('canvas')
     out.width = Math.round(w * k); out.height = Math.round(h * k)
     out.getContext('2d').drawImage(cvRef.current, x0, y0, w, h, 0, 0, out.width, out.height)
@@ -166,11 +178,14 @@ export default function DrawFish({ onCancel, onDone }) {
   // tamaño del pizarrón (3:2) dentro del espacio disponible
   const bw = Math.max(0, Math.min(area.w, area.h * 1.5))
   const tools = [
+    { id: 'shape', icon: Shapes, label: 'Formas' },
+    { id: 'stamp', icon: Sticker, label: 'Partes' },
     { id: 'brush', icon: Paintbrush, label: 'Pincel' },
     { id: 'bucket', icon: PaintBucket, label: 'Balde' },
-    { id: 'eye', icon: Eye, label: 'Ojitos' },
     { id: 'eraser', icon: Eraser, label: 'Goma' },
   ]
+  const tray = tool === 'shape' ? shapes : tool === 'stamp' ? STAMPS : null
+  const pill = 'clamp(48px,8.5vmin,64px)'
 
   return (
     <motion.div className="fixed inset-0 z-[80] app-bg flex flex-col" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', stiffness: 220, damping: 26 }}>
@@ -186,22 +201,14 @@ export default function DrawFish({ onCancel, onDone }) {
         <RoundBtn label="Tamaño" onClick={() => setBig(!big)} color="linear-gradient(145deg,#fde68a,#f59e0b)" size={52}>
           <span className="rounded-full bg-white" style={{ width: big ? 24 : 11, height: big ? 24 : 11 }} />
         </RoundBtn>
-        <RoundBtn label="Guía" onClick={() => setGuide((g) => (g + 1) % GUIDES.length)} color="linear-gradient(145deg,#a5f3fc,#06b6d4)" size={52}>
-          <svg viewBox="0 0 720 480" width="34" height="24"><path d={GUIDES[guide] || GUIDES[0]} fill="none" stroke="#fff" strokeWidth="40" strokeDasharray={GUIDES[guide] ? '0' : '60 50'} /></svg>
-        </RoundBtn>
         <div className="flex-1" />
         <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 1.4, repeat: Infinity }}>
-          <RoundBtn label="¡Listo! A nadar" onClick={finish} color="linear-gradient(145deg,#4ade80,#16a34a)" size={60} silent><Check size={34} strokeWidth={3.4} /></RoundBtn>
+          <RoundBtn label={food ? '¡Listo! A comer' : '¡Listo! A nadar'} onClick={finish} color="linear-gradient(145deg,#4ade80,#16a34a)" size={60} silent><Check size={34} strokeWidth={3.4} /></RoundBtn>
         </motion.div>
       </div>
 
       <div ref={areaRef} className="flex-1 min-h-0 mx-3 flex items-center justify-center">
-        <div className="relative rounded-[28px] overflow-hidden border-[6px] border-white toy-shadow" style={{ width: bw, height: bw / 1.5, background: 'radial-gradient(circle at 50% 40%,#f0f9ff,#bae6fd)' }}>
-          {GUIDES[guide] && (
-            <svg viewBox={`0 0 ${CW} ${CH}`} className="absolute inset-0 w-full h-full pointer-events-none">
-              <path d={GUIDES[guide]} fill="none" stroke="#0369a1" strokeOpacity=".25" strokeWidth="6" strokeDasharray="18 14" strokeLinejoin="round" />
-            </svg>
-          )}
+        <div className="relative rounded-[28px] overflow-hidden border-[6px] border-white toy-shadow" style={{ width: bw, height: bw / 1.5, background: food ? 'radial-gradient(circle at 50% 40%,#fffbeb,#fde68a)' : 'radial-gradient(circle at 50% 40%,#f0f9ff,#bae6fd)' }}>
           <canvas
             ref={cvRef}
             width={CW}
@@ -215,6 +222,29 @@ export default function DrawFish({ onCancel, onDone }) {
         </div>
       </div>
 
+      {tray && (
+        <div className="shrink-0 mt-2 self-center overflow-x-auto no-scrollbar" style={{ touchAction: 'pan-x', maxWidth: 'calc(100% - 2 * clamp(70px,12vmin,100px))' }}>
+          <div className="flex gap-2 px-3 py-1 w-max mx-auto bg-white/60 rounded-full">
+            {tray.map((s) => {
+              const on = tool === 'stamp' && stamp.id === s.id
+              return (
+                <motion.button
+                  key={s.id}
+                  aria-label={tool === 'shape' ? 'Forma' : 'Parte'}
+                  whileTap={{ scale: 0.85 }}
+                  animate={{ scale: on ? 1.12 : 1 }}
+                  onClick={(e) => { if (tool === 'shape') placeShape(s, e); else { setStamp(s); sfx.tick() } }}
+                  className="shrink-0 rounded-2xl bg-white flex items-center justify-center p-1.5 border-[3px]"
+                  style={{ width: pill, height: pill, borderColor: on ? '#fde047' : '#fff' }}
+                >
+                  <img src={s.svg(color)} alt="" className="max-w-full max-h-full" draggable={false} />
+                </motion.button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center justify-center gap-2 p-3 shrink-0 flex-wrap" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))', paddingLeft: 'clamp(70px,12vmin,100px)', paddingRight: 'clamp(70px,12vmin,100px)' }}>
         {COLORS.map((c) => (
           <motion.button
@@ -222,9 +252,9 @@ export default function DrawFish({ onCancel, onDone }) {
             aria-label="Color"
             whileTap={{ scale: 0.8 }}
             animate={{ scale: color === c ? 1.2 : 1, y: color === c ? -4 : 0 }}
-            onClick={() => { setColor(c); if (tool === 'eraser' || tool === 'eye') setTool('brush'); sfx.tick() }}
+            onClick={() => { setColor(c); if (tool === 'eraser') setTool('brush'); sfx.tick() }}
             className="rounded-full border-4 toy-shadow-sm"
-            style={{ background: c, width: 'clamp(36px,6.5vmin,52px)', height: 'clamp(36px,6.5vmin,52px)', borderColor: color === c ? '#fde047' : '#fff' }}
+            style={{ background: c, width: 'clamp(32px,6vmin,48px)', height: 'clamp(32px,6vmin,48px)', borderColor: color === c ? '#fde047' : '#fff' }}
           />
         ))}
       </div>

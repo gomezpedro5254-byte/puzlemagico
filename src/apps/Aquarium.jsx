@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { House, Plus, Trash2 } from 'lucide-react'
+import { Cookie, House, Plus, Trash2 } from 'lucide-react'
 import { RoundBtn } from '../components/ui'
 import DrawFish from './DrawFish'
 import { sfx } from '../lib/audio'
@@ -9,6 +9,9 @@ import { rand, useSize } from '../lib/store'
 
 const KEY = 'pm.fish'
 const MAX_FISH = 14
+const FOOD_KEY = 'pm.foods'
+const MAX_FOODS = 6
+const loadFoods = () => { try { return JSON.parse(localStorage.getItem(FOOD_KEY)) || [] } catch { return [] } }
 
 function loadSaved() {
   try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch { return [] }
@@ -58,7 +61,15 @@ export default function Aquarium({ onBack }) {
   const [wrapRef, size] = useSize()
   const canvasRef = useRef(null)
   const world = useRef({ fish: [], food: [], bubbles: [], grab: null, t: 0 })
-  const [drawing, setDrawing] = useState(false)
+  const [drawing, setDrawing] = useState(null) // 'fish' | 'food' | null
+  const [foods, setFoods] = useState(loadFoods)
+  const [foodSel, setFoodSel] = useState(() => loadFoods()[0]?.id || 'flakes')
+  const foodImgs = useRef(new Map())
+  const foodSelRef = useRef(foodSel)
+  foodSelRef.current = foodSel
+  useEffect(() => {
+    for (const fd of foods) if (!foodImgs.current.has(fd.id)) loadImg(fd.url).then((img) => img && foodImgs.current.set(fd.id, img))
+  }, [foods])
   const [dragging, setDragging] = useState(false)
   const trashRef = useRef(null)
   const sizeRef = useRef(size)
@@ -164,8 +175,13 @@ export default function Aquarium({ onBack }) {
 
       // ---- comida
       w.food = w.food.filter((f) => {
-        if (f.y < sandY) { f.y += dt * 45; f.x += Math.sin(t * 3 + f.p) * dt * 20 } else f.life -= dt
-        g.fillStyle = f.c; g.beginPath(); g.arc(f.x, Math.min(f.y, sandY), 4, 0, 7); g.fill()
+        if (f.y < sandY) { f.y += dt * (f.img ? 32 : 45); f.x += Math.sin(t * 3 + f.p) * dt * 20 } else f.life -= dt
+        if (f.img) {
+          const k = f.size / Math.max(f.img.width, f.img.height)
+          g.save(); g.translate(f.x, Math.min(f.y, sandY - f.size * 0.3)); g.rotate(Math.sin(t * 2 + f.p) * 0.25)
+          g.drawImage(f.img, (-f.img.width * k) / 2, (-f.img.height * k) / 2, f.img.width * k, f.img.height * k)
+          g.restore()
+        } else { g.fillStyle = f.c; g.beginPath(); g.arc(f.x, Math.min(f.y, sandY), 4, 0, 7); g.fill() }
         return f.life > 0 && !f.eaten
       })
 
@@ -195,6 +211,12 @@ export default function Aquarium({ onBack }) {
             if (Math.hypot(food.x - mx, food.y - f.y) < f.h * 0.5 + 6) {
               food.eaten = true; f.happy = 1
               sfx.bubble(Math.floor(rand(4, 14)))
+              if (food.img) {
+                f.trick = { type: 'big', t0: t }
+                const r = cv.getBoundingClientRect()
+                burst(r.left + food.x, r.top + food.y, { count: 6, kind: 'heart', spread: 60, size: 18 })
+                setTimeout(() => sfx.giggle(), 150)
+              }
             }
           }
         }
@@ -235,8 +257,14 @@ export default function Aquarium({ onBack }) {
     } else {
       const { h: H } = sizeRef.current
       if (p.y > H * 0.86) return
-      const cols = ['#f97316', '#facc15', '#ef4444', '#a3e635']
-      for (let i = 0; i < 3; i++) w.food.push({ x: p.x + rand(-14, 14), y: p.y + rand(-8, 8), p: rand(0, 6), c: cols[i % 4], life: 6 })
+      const img = foodImgs.current.get(foodSelRef.current)
+      if (img) {
+        const sz = Math.max(36, Math.min(W0(), H) * 0.09)
+        w.food.push({ x: p.x, y: p.y, p: rand(0, 6), img, size: sz, life: 8 })
+      } else {
+        const cols = ['#f97316', '#facc15', '#ef4444', '#a3e635']
+        for (let i = 0; i < 3; i++) w.food.push({ x: p.x + rand(-14, 14), y: p.y + rand(-8, 8), p: rand(0, 6), c: cols[i % 4], life: 6 })
+      }
       if (w.food.length > 40) w.food.splice(0, w.food.length - 40)
       sfx.drop()
     }
@@ -280,8 +308,20 @@ export default function Aquarium({ onBack }) {
     }
   }
 
+  const W0 = () => sizeRef.current.w
+  const addFood = (url) => {
+    setDrawing(null)
+    const id = 'c' + Date.now()
+    const list = [{ id, url }, ...loadFoods()].slice(0, MAX_FOODS)
+    try { localStorage.setItem(FOOD_KEY, JSON.stringify(list)) } catch { /* lleno */ }
+    setFoods(list)
+    setFoodSel(id)
+    sfx.magic()
+    mascot('happy', 2000)
+  }
+
   const addFish = async (url) => {
-    setDrawing(false)
+    setDrawing(null)
     const img = await loadImg(url)
     if (!img) return
     const w = world.current
@@ -313,7 +353,7 @@ export default function Aquarium({ onBack }) {
         </RoundBtn>
         <div className="flex-1" />
         <motion.div animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 1.6, repeat: Infinity }}>
-          <RoundBtn label="Dibujar un pez" onClick={() => setDrawing(true)} color="linear-gradient(145deg,#f472b6,#db2777)" size={64}>
+          <RoundBtn label="Dibujar un pez" onClick={() => setDrawing('fish')} color="linear-gradient(145deg,#f472b6,#db2777)" size={64}>
             <Plus size={36} strokeWidth={3} />
           </RoundBtn>
         </motion.div>
@@ -328,6 +368,33 @@ export default function Aquarium({ onBack }) {
           onPointerUp={onUp}
           onPointerCancel={onUp}
         />
+        <div className="absolute top-2 left-2 flex gap-1.5 bg-white/55 rounded-full p-1.5 max-w-[calc(100%-1rem)] overflow-x-auto no-scrollbar">
+          {[{ id: 'flakes' }, ...foods].map((fd) => (
+            <motion.button
+              key={fd.id}
+              aria-label="Comida"
+              whileTap={{ scale: 0.85 }}
+              animate={{ scale: foodSel === fd.id ? 1.1 : 1 }}
+              onClick={() => { setFoodSel(fd.id); sfx.tick() }}
+              className="shrink-0 w-12 h-12 rounded-full bg-white flex items-center justify-center border-[3px] p-1"
+              style={{ borderColor: foodSel === fd.id ? '#facc15' : '#fff' }}
+            >
+              {fd.url ? <img src={fd.url} alt="" className="max-w-full max-h-full" draggable={false} /> : (
+                <svg viewBox="0 0 40 40" width="30" height="30"><circle cx="12" cy="14" r="5" fill="#f97316" /><circle cx="26" cy="12" r="5" fill="#facc15" /><circle cx="18" cy="27" r="5" fill="#ef4444" /><circle cx="30" cy="28" r="4" fill="#a3e635" /></svg>
+              )}
+            </motion.button>
+          ))}
+          <motion.button
+            aria-label="Dibujar comida"
+            whileTap={{ scale: 0.85 }}
+            onClick={() => { sfx.tap(); setDrawing('food') }}
+            className="relative shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-white border-[3px] border-white"
+            style={{ background: 'linear-gradient(145deg,#fdba74,#ea580c)' }}
+          >
+            <Cookie size={24} strokeWidth={2.4} />
+            <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-pink-500 border-2 border-white flex items-center justify-center"><Plus size={12} strokeWidth={4} /></span>
+          </motion.button>
+        </div>
         <AnimatePresence>
           {dragging && (
             <motion.div
@@ -341,7 +408,7 @@ export default function Aquarium({ onBack }) {
         </AnimatePresence>
       </div>
       <AnimatePresence>
-        {drawing && <DrawFish key="draw" onCancel={() => setDrawing(false)} onDone={addFish} />}
+        {drawing && <DrawFish key={'draw-' + drawing} mode={drawing} onCancel={() => setDrawing(null)} onDone={drawing === 'food' ? addFood : addFish} />}
       </AnimatePresence>
     </div>
   )
