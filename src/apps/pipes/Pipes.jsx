@@ -232,7 +232,8 @@ function Game({ n, onWin, onLevels, onBack }) {
 
   // tamaño del tablero
   const trayH = Math.max(70, Math.min(110, area.h * 0.2))
-  const scale = Math.min(area.w / VW, (area.h - trayH - 12) / VH)
+  const playSize = Math.max(64, Math.min(88, area.h * 0.13))
+  const scale = Math.min(area.w / VW, (area.h - trayH - playSize - 24) / VH)
   const cellPx = 100 * Math.max(scale, 0)
 
   return (
@@ -243,9 +244,6 @@ function Game({ n, onWin, onLevels, onBack }) {
         <div className="px-3 h-12 rounded-full bg-white/70 flex items-center font-bold text-violet-700 text-xl">{n + 1}</div>
         <div className="flex-1" />
         <RoundBtn label="Empezar de nuevo" onClick={reset} color="linear-gradient(145deg,#cbd5e1,#64748b)" size={52}><RotateCcw size={26} strokeWidth={2.6} /></RoundBtn>
-        <motion.div animate={running ? {} : { scale: [1, 1.1, 1] }} transition={{ duration: 1.2, repeat: Infinity }}>
-          <RoundBtn label="¡A rodar!" onClick={play} color="linear-gradient(145deg,#4ade80,#16a34a)" size={64} silent><Play size={34} strokeWidth={3} fill="#fff" /></RoundBtn>
-        </motion.div>
       </div>
 
       <div ref={areaRef} className="flex-1 min-h-0 flex flex-col items-center justify-center gap-3 px-2 pb-2 game-area">
@@ -276,6 +274,13 @@ function Game({ n, onWin, onLevels, onBack }) {
             </g>
           )}
         </svg>
+
+        {/* botón grande para hacer rodar la bola, en el medio */}
+        <motion.div className="shrink-0" animate={running ? { scale: 0.9, opacity: 0.5 } : { scale: [1, 1.1, 1], opacity: 1 }} transition={running ? { duration: 0.2 } : { duration: 1.2, repeat: Infinity }}>
+          <RoundBtn label="¡A rodar!" onClick={play} color="linear-gradient(145deg,#4ade80,#16a34a)" size={playSize} silent>
+            <Play size={playSize * 0.5} strokeWidth={3} fill="#fff" style={{ marginLeft: playSize * 0.06 }} />
+          </RoundBtn>
+        </motion.div>
 
         {/* bandeja de piezas */}
         <div className="shrink-0 flex items-center gap-2 bg-white/60 rounded-[24px] px-3 py-2 overflow-x-auto no-scrollbar" style={{ minHeight: trayH, maxWidth: 'calc(100% - 2 * clamp(64px,11vmin,96px))', touchAction: 'pan-x' }}>
