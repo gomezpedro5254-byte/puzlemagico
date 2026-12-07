@@ -34,10 +34,19 @@ function pickVoice(lang) {
   return vs.find((v) => v.name === chosen) || vs.find((v) => NICE[lang].test(v.name)) || vs[0] || null
 }
 
+// Tono: subir el pitch y apurar un poquito hace que cualquier voz suene más a nene/nena.
+export const TONES = { normal: { pitch: 1.05, rate: 0.95 }, happy: { pitch: 1.35, rate: 1 }, kid: { pitch: 1.8, rate: 1.08 } }
+const loadTone = () => { try { const v = localStorage.getItem('pm.tone'); return TONES[v] ? v : 'happy' } catch { return 'happy' } }
+export const toneStore = createStore(loadTone())
+export function setTone(v) { try { localStorage.setItem('pm.tone', v) } catch { /* */ } toneStore.set(v) }
+
 export const canSpeak = () => !!pickVoice(langStore.get())
 
 /** Habla con tono alegre. "force" ignora el silencio (para el botón "Probar" de los adultos). */
-export function say(text, { rate = 1, pitch = 1.35, force = false } = {}) {
+export function say(text, { rate, pitch, force = false } = {}) {
+  const tone = TONES[toneStore.get()] || TONES.happy
+  rate ??= tone.rate
+  pitch ??= tone.pitch
   if (!supported || (muteStore.get() && !force)) return
   const voice = pickVoice(langStore.get())
   if (!voice) return

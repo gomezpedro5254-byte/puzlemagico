@@ -5,7 +5,7 @@ import { nameStore, setName } from '../os/osStore'
 import { addBonus, limitStore, pinStore, remaining, resetToday, setLimit, setPin, usageStore } from '../lib/playtime'
 import { useStore } from '../lib/store'
 import { LANGS, setLang, useT } from '../lib/i18n'
-import { getVoiceName, say, setVoiceName, voicesFor, voicesStore } from '../lib/speak'
+import { getVoiceName, say, setTone, setVoiceName, TONES, toneStore, voicesFor, voicesStore } from '../lib/speak'
 
 const LIMITS = [20, 30, 40, 60, 90, 0]
 
@@ -63,6 +63,7 @@ function VoiceSection() {
   useStore(voicesStore)
   const voices = voicesFor(t.lang)
   const chosen = getVoiceName(t.lang)
+  const tone = useStore(toneStore)
   const test = () => say(t('s_voiceTest'), { force: true })
   return (
     <section className="rounded-2xl bg-pink-50 p-4">
@@ -81,6 +82,17 @@ function VoiceSection() {
           <button onClick={test} className="px-3 py-2 rounded-full text-sm font-semibold bg-white border-2 border-slate-200 flex items-center gap-1"><Volume2 size={16} /> {t('tryVoice')}</button>
         </div>
       )}
+      {voices.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 mt-3">
+          <span className="text-sm font-semibold text-slate-600">{t('tone')}:</span>
+          {Object.keys(TONES).map((k) => (
+            <button key={k} onClick={() => { setTone(k); setTimeout(test, 50) }} className={`px-3 py-2 rounded-full text-sm font-semibold border-2 ${tone === k ? 'bg-violet-500 border-violet-500 text-white' : 'bg-white border-violet-200 text-violet-700'}`}>
+              {t('tone_' + k)}
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="text-xs text-slate-500 mt-3">{t('voiceInstall')}</p>
     </section>
   )
 }
