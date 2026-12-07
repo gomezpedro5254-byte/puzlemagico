@@ -10,6 +10,8 @@ Principios para todas las apps:
 
 ## Apps del pack
 
+Todo vive en una sola app, "Mundo Mágico": primero un menú grande para elegir (PuzleMágico, Acuario, ...).
+
 1. **PuzleMágico** — HECHA: 13 juegos con fotos o con 10 ilustraciones incluidas.
 2. **Música Mágica** — teclas con animalitos, grabar y escuchar su melodía, instrumentos locos, bailá y congelate.
 3. **Aprendo Jugando** — letras con cosas, contar y tocar, colores y formas, mezcla colores, qué come cada animal, mini programación, tienda de mentira, armar palabras.
@@ -18,4 +20,4 @@ Principios para todas las apps:
 
 ## Ideas nuevas para sumar
 - **Mascota virtual** — cuidar al gatito o al perrito (darle de comer, bañarlo, jugar, dormirlo), sin castigos: nunca se enferma ni se muere si no se juega.
-- **Acuario de dibujos** — dibuja un pez (o cualquier bicho) y cobra vida nadando en su pecera.
+- **Acuario de dibujos** (HECHO) — dibuja un pez (o cualquier bicho) y cobra vida nadando en su pecera.

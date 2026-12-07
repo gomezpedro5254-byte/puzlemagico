@@ -1,25 +1,23 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Camera, Images, Lock, Sparkles } from 'lucide-react'
-import ParentPanel from './ParentPanel'
-import ParentGate from './ParentGate'
+import { Camera, House, Images, Lock, Sparkles } from 'lucide-react'
+import { RoundBtn } from './ui'
 import { sfx } from '../lib/audio'
 import { mascot } from '../lib/fx'
 
-const TITLE = 'PuzleMágico'
 const TITLE_COLORS = ['#ec4899', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#8b5cf6']
 
-function Title() {
+export function Title({ text = 'PuzleMágico' }) {
   return (
     <h1 className="flex font-bold leading-none" style={{ fontSize: 'clamp(34px, 8vmin, 72px)' }}>
-      {TITLE.split('').map((ch, i) => (
+      {text.split('').map((ch, i) => (
         <motion.span
           key={i}
           style={{ color: TITLE_COLORS[i % TITLE_COLORS.length], WebkitTextStroke: '2px white', textShadow: '0 4px 0 rgba(76,29,149,.25)' }}
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 1.6, repeat: Infinity, delay: i * 0.09, ease: 'easeInOut' }}
         >
-          {ch}
+          {ch === ' ' ? ' ' : ch}
         </motion.span>
       ))}
     </h1>
@@ -55,7 +53,7 @@ function BigPick({ icon: Icon, color, onFile, capture, label }) {
 }
 
 /** Candado discreto: hay que mantenerlo presionado 2 segundos. */
-function ParentLock({ onUnlock }) {
+export function ParentLock({ onUnlock }) {
   const [holding, setHolding] = useState(false)
   const timer = useRef(null)
   const start = () => {
@@ -87,10 +85,8 @@ function ParentLock({ onUnlock }) {
   )
 }
 
-export default function Home({ gallery, onPick }) {
+export default function Home({ gallery, onPick, onBack }) {
   const [busy, setBusy] = useState(false)
-  const [parent, setParent] = useState(false)
-  const [gate, setGate] = useState(false)
 
   const handleFile = async (file) => {
     setBusy(true)
@@ -136,7 +132,11 @@ export default function Home({ gallery, onPick }) {
         </div>
       </div>
 
-      <ParentLock onUnlock={() => { sfx.magic(); setGate(true) }} />
+      <div className="fixed top-2 left-2 z-[60]" style={{ marginTop: 'env(safe-area-inset-top)' }}>
+        <RoundBtn label="Volver al inicio" onClick={onBack} color="linear-gradient(145deg,#fcd34d,#f59e0b)" size={56}>
+          <House size={28} strokeWidth={2.6} />
+        </RoundBtn>
+      </div>
 
       <AnimatePresence>
         {busy && (
@@ -146,8 +146,6 @@ export default function Home({ gallery, onPick }) {
             </motion.div>
           </motion.div>
         )}
-        {gate && <ParentGate key="gate" onPass={() => { setGate(false); setParent(true) }} onCancel={() => setGate(false)} />}
-        {parent && <ParentPanel key="panel" gallery={gallery} onClose={() => setParent(false)} />}
       </AnimatePresence>
     </div>
   )

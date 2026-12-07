@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Volume2, VolumeX } from 'lucide-react'
 import Home from './components/Home'
+import Hub from './components/Hub'
 import GameMenu from './components/GameMenu'
 import GameShell from './components/GameShell'
 import Mascot from './components/Mascot'
@@ -14,6 +15,8 @@ import { fileToSquareBlob, loadImage, toCanvas } from './lib/image'
 import { muteStore, setMuted, sfx } from './lib/audio'
 import { useStore } from './lib/store'
 import { mascot } from './lib/fx'
+
+const Aquarium = lazy(() => import('./apps/Aquarium'))
 
 /** Cuenta el tiempo de juego (solo con la app visible) y avisa cuando falta poco. */
 function usePlaytime() {
@@ -69,7 +72,7 @@ function usePhotos() {
 
 export default function App() {
   const gallery = usePhotos()
-  const [screen, setScreen] = useState('home')
+  const [screen, setScreen] = useState('hub')
   const [photo, setPhoto] = useState(null)
   const [game, setGame] = useState(null)
   const muted = useStore(muteStore)
@@ -88,9 +91,21 @@ export default function App() {
     <div className="app-bg relative h-full w-full overflow-hidden">
       <div className="dots-bg absolute inset-0 pointer-events-none" />
       <AnimatePresence mode="wait">
+        {screen === 'hub' && (
+          <Page key="hub">
+            <Hub gallery={gallery} onOpen={(id) => setScreen(id === 'puzzle' ? 'home' : id)} />
+          </Page>
+        )}
+        {screen === 'aquarium' && (
+          <Page key="aquarium">
+            <Suspense fallback={null}>
+              <Aquarium onBack={() => setScreen('hub')} />
+            </Suspense>
+          </Page>
+        )}
         {screen === 'home' && (
           <Page key="home">
-            <Home gallery={gallery} onPick={choosePhoto} />
+            <Home gallery={gallery} onPick={choosePhoto} onBack={() => setScreen('hub')} />
           </Page>
         )}
         {screen === 'menu' && photo && (
