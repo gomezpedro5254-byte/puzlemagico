@@ -6,8 +6,11 @@ let fxId = 0
 export function burst(x, y, { count = 12, spread = 90, size = 22, kind = 'star' } = {}) {
   const id = ++fxId
   fxStore.set((l) => [...l, { id, x, y, count, spread, size, kind }])
-  setTimeout(() => fxStore.set((l) => l.filter((b) => b.id !== id)), 1100)
+  setTimeout(() => fxStore.set((l) => l.filter((b) => b.id !== id)), 2400)
 }
+
+// Toques a las mascotas: el otro animalito puede reaccionar.
+export const pokeStore = createStore({ from: null, t: 0, combo: 0 })
 
 export const mascotStore = createStore({ mood: 'idle', t: 0 })
 let moodTimer

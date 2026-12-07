@@ -6,12 +6,35 @@ import GameMenu from './components/GameMenu'
 import GameShell from './components/GameShell'
 import Mascot from './components/Mascot'
 import FxLayer from './components/FxLayer'
+import RestScreen from './components/RestScreen'
+import { addPlay, limitStore, remaining, usageStore } from './lib/playtime'
 import { BUILTIN_PHOTOS } from './lib/art'
 import { addPhoto, clearPhotos, deletePhoto, listPhotos } from './lib/db'
 import { fileToSquareBlob, loadImage, toCanvas } from './lib/image'
 import { muteStore, setMuted, sfx } from './lib/audio'
 import { useStore } from './lib/store'
 import { mascot } from './lib/fx'
+
+/** Cuenta el tiempo de juego (solo con la app visible) y avisa cuando falta poco. */
+function usePlaytime() {
+  const usage = useStore(usageStore)
+  const limit = useStore(limitStore)
+  const left = remaining(usage, limit)
+  const warned = useRef(false)
+  useEffect(() => {
+    const iv = setInterval(() => { if (!document.hidden && remaining() > 0) addPlay(5) }, 5000)
+    return () => clearInterval(iv)
+  }, [])
+  useEffect(() => {
+    if (left > 0 && left <= 300 && !warned.current) {
+      warned.current = true
+      mascot('sleep', 4000)
+      sfx.yawn()
+    }
+    if (left > 300) warned.current = false
+  }, [left])
+  return left <= 0
+}
 
 function usePhotos() {
   const [user, setUser] = useState([])
@@ -50,6 +73,7 @@ export default function App() {
   const [photo, setPhoto] = useState(null)
   const [game, setGame] = useState(null)
   const muted = useStore(muteStore)
+  const resting = usePlaytime()
 
   const choosePhoto = useCallback(async (p) => {
     const img = await loadImage(p.url)
@@ -91,6 +115,7 @@ export default function App() {
         {muted ? <VolumeX size={28} strokeWidth={2.6} /> : <Volume2 size={28} strokeWidth={2.6} />}
       </motion.button>
       <Mascot />
+      <AnimatePresence>{resting && <RestScreen key="rest" />}</AnimatePresence>
       <FxLayer />
     </div>
   )

@@ -352,7 +352,7 @@ export default function Cube3D({ photo, onWin }) {
       </Toolbar>
       <div ref={ref} className="absolute inset-0 game-area">
         <div ref={mountRef} className="absolute inset-0" key={level + '-' + seed} />
-        <img src={photo.url} alt="" className="absolute right-3 bottom-3 w-[clamp(56px,14vmin,110px)] aspect-square rounded-2xl border-4 border-white toy-shadow-sm opacity-90" />
+        <img src={photo.url} alt="" className="absolute right-3 top-3 w-[clamp(56px,14vmin,110px)] aspect-square rounded-2xl border-4 border-white toy-shadow-sm opacity-90" />
       </div>
     </>
   )

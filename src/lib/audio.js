@@ -101,7 +101,7 @@ export const sfx = {
   },
   pop() { noise(0, 0.12, 0.6, 1400, 'lowpass'); tone(950, { dur: 0.08, vol: 0.18, glide: 200 }) },
   magic() { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, { t: i * 0.05, dur: 0.3, vol: 0.08 })) },
-  meow() {
+  meow(p = 1) {
     if (muteStore.get()) return
     const c = ac()
     if (!c) return
@@ -111,9 +111,9 @@ export const sfx = {
     const g = c.createGain()
     o.type = 'sawtooth'
     f.type = 'lowpass'; f.frequency.value = 1600; f.Q.value = 6
-    o.frequency.setValueAtTime(520, now)
-    o.frequency.linearRampToValueAtTime(820, now + 0.12)
-    o.frequency.exponentialRampToValueAtTime(430, now + 0.42)
+    o.frequency.setValueAtTime(520 * p, now)
+    o.frequency.linearRampToValueAtTime(820 * p, now + 0.12)
+    o.frequency.exponentialRampToValueAtTime(430 * p, now + 0.42)
     g.gain.setValueAtTime(0.0001, now)
     g.gain.exponentialRampToValueAtTime(0.12, now + 0.04)
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.45)
@@ -163,6 +163,33 @@ export const sfx = {
   },
   puff() { noise(0, 0.25, 0.06, 700, 'lowpass') },
   blow() { noise(0, 0.7, 0.35, 900, 'lowpass'); noise(0.05, 0.6, 0.12, 2500) },
+  woof(p = 1) {
+    if (muteStore.get()) return
+    const c = ac()
+    if (!c) return
+    ;[0, 0.17].forEach((dt, k) => {
+      if (k && Math.random() < 0.4) return
+      const now = c.currentTime + dt
+      const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain()
+      o.type = 'sawtooth'
+      f.type = 'lowpass'; f.frequency.value = 1100; f.Q.value = 4
+      o.frequency.setValueAtTime(420 * p, now)
+      o.frequency.exponentialRampToValueAtTime(210 * p, now + 0.13)
+      g.gain.setValueAtTime(0.0001, now)
+      g.gain.exponentialRampToValueAtTime(0.16, now + 0.015)
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.15)
+      o.connect(f); f.connect(g); g.connect(master)
+      o.start(now); o.stop(now + 0.18)
+      noise(dt, 0.05, 0.08, 900)
+    })
+  },
+  giggle() { [880, 990, 880, 1046, 932].forEach((f, i) => tone(f, { t: i * 0.07, dur: 0.07, vol: 0.07, type: 'triangle', glide: f * 1.1 })) },
+  boop() { tone(600, { dur: 0.08, vol: 0.12, glide: 1200 }) },
+  yawn() { tone(420, { dur: 0.9, vol: 0.08, type: 'triangle', glide: 210, attack: 0.15 }) },
+  lullaby() {
+    const notes = [659, 587, 523, 587, 659, 659, 659, 587, 587, 587, 659, 784, 784]
+    notes.forEach((f, i) => tone(f, { t: i * 0.42, dur: 0.8, vol: 0.06, type: 'sine', attack: 0.04 }))
+  },
   win() {
     const notes = [523, 659, 784, 1047, 784, 1047, 1319]
     notes.forEach((f, i) => marimba(f, i * 0.12, 0.3))

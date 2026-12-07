@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Camera, Images, Lock, Sparkles } from 'lucide-react'
 import ParentPanel from './ParentPanel'
+import ParentGate from './ParentGate'
 import { sfx } from '../lib/audio'
 import { mascot } from '../lib/fx'
 
@@ -89,6 +90,7 @@ function ParentLock({ onUnlock }) {
 export default function Home({ gallery, onPick }) {
   const [busy, setBusy] = useState(false)
   const [parent, setParent] = useState(false)
+  const [gate, setGate] = useState(false)
 
   const handleFile = async (file) => {
     setBusy(true)
@@ -134,7 +136,7 @@ export default function Home({ gallery, onPick }) {
         </div>
       </div>
 
-      <ParentLock onUnlock={() => { sfx.magic(); setParent(true) }} />
+      <ParentLock onUnlock={() => { sfx.magic(); setGate(true) }} />
 
       <AnimatePresence>
         {busy && (
@@ -144,7 +146,8 @@ export default function Home({ gallery, onPick }) {
             </motion.div>
           </motion.div>
         )}
-        {parent && <ParentPanel gallery={gallery} onClose={() => setParent(false)} />}
+        {gate && <ParentGate key="gate" onPass={() => { setGate(false); setParent(true) }} onCancel={() => setGate(false)} />}
+        {parent && <ParentPanel key="panel" gallery={gallery} onClose={() => setParent(false)} />}
       </AnimatePresence>
     </div>
   )

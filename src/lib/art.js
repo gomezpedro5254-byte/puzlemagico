@@ -1,4 +1,6 @@
-// Cuatro ilustraciones incluidas (SVG generado en código, sin archivos externos).
+import { MORE_ART } from './art2'
+
+// Ilustraciones incluidas (SVG generado en código, sin archivos externos).
 
 function rng(seed) {
   let s = seed
@@ -250,4 +252,5 @@ export const BUILTIN_PHOTOS = [
   { id: 'b-dino', url: toUrl(dino()), builtin: true },
   { id: 'b-castle', url: toUrl(castle()), builtin: true },
   { id: 'b-unicorn', url: toUrl(unicorn()), builtin: true },
+  ...Object.entries(MORE_ART).map(([k, fn]) => ({ id: 'b-' + k, url: toUrl(fn()), builtin: true })),
 ]
